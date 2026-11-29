@@ -44,94 +44,6 @@
       transform: scale(0.86);
     }
   </style>
-
-<button id="google-login-btn" type="button">Sign in with Google</button>
-<span id="auth-status">Local mode (not signed in)</span>
-<button id="google-logout-btn" type="button" hidden>Sign out</button>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-  import {
-    getFirestore,
-    doc,
-    getDoc,
-    setDoc
-  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
-
-  let currentUser = null;
-
-  const loginBtn = document.getElementById("google-login-btn");
-  const logoutBtn = document.getElementById("google-logout-btn");
-  const statusEl = document.getElementById("auth-status");
-
-  loginBtn.addEventListener("click", async () => {
-    await signInWithPopup(auth, provider);
-  });
-
-  logoutBtn.addEventListener("click", async () => {
-    await signOut(auth);
-  });
-
-  // Save calendar state both locally and to Firestore when signed in
-  async function saveCalendarState(stateObj) {
-    localStorage.setItem("journalCalendarState", JSON.stringify(stateObj));
-    if (!currentUser) return;
-
-    const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
-    await setDoc(userDocRef, {
-      ...stateObj,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-  }
-
-  // Load saved state from Firestore when signed in
-  async function loadCloudState(uid) {
-    const userDocRef = doc(db, "users", uid, "calendar", "main");
-    const snap = await getDoc(userDocRef);
-    if (snap.exists()) {
-      const cloudData = snap.data();
-      localStorage.setItem("journalCalendarState", JSON.stringify(cloudData));
-      return cloudData;
-    }
-    return null;
-  }
-
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    if (user) {
-      loginBtn.hidden = true;
-      logoutBtn.hidden = false;
-      statusEl.textContent = `Synced as ${user.email}`;
-      await loadCloudState(user.uid);
-      // Call your existing render function here with the loaded state
-    } else {
-      loginBtn.hidden = false;
-      logoutBtn.hidden = true;
-      statusEl.textContent = "Local mode (not signed in)";
-    }
-  });
-</script>
 </head>
 <body class="bg-slate-100/80 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
@@ -265,6 +177,26 @@
           </div>
         </div>
       </div>
+
+            <!-- Inside <header> (e.g., next to Export / Import) -->
+        <div id="cloud-auth-bar" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px]">
+        <button
+            id="google-login-btn"
+            type="button"
+            class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer"
+        >
+            Sign in with Google
+        </button>
+        <span id="auth-status" class="text-slate-600 font-medium whitespace-nowrap">Local only</span>
+        <button
+            id="google-logout-btn"
+            type="button"
+            hidden
+            class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold cursor-pointer"
+        >
+            Sign out
+        </button>
+        </div>
 
       <!-- Row 2: Compact Toggleable Calendar Layer Switches (All independent On/Off) -->
       <div id="layer-switches-bar" class="mt-1.5 pt-1.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
@@ -1228,6 +1160,30 @@
 
     const STORAGE_KEY = "creatorLifeOS_2026_2028_v1";
 
+    function persistState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            filters: state.filters,
+            tasks: state.tasks,
+            journals: state.journals,
+            habits: state.habits
+          })
+        );
+        if (typeof window.syncCalendarToCloud === "function") {
+          window.syncCalendarToCloud({
+            filters: state.filters,
+            tasks: state.tasks,
+            journals: state.journals,
+            habits: state.habits
+          });
+        }
+      } catch (err) {
+        console.error("Failed to save state:", err);
+      }
+    }
+
     function getLiveTodayKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1326,22 +1282,6 @@
 
     const state = loadAppState();
 
-    function persistState() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            filters: state.filters,
-            tasks: state.tasks,
-            journals: state.journals,
-            habits: state.habits
-          })
-        );
-      } catch (err) {
-        console.error("Failed to save state:", err);
-      }
-    }
-
     /**
      * ============================================================================
      * 9. HELPER UTILITIES & LIVE CLOCK
@@ -1405,6 +1345,30 @@
         const cb = document.getElementById(`filter-${key}`);
         if (cb) cb.checked = Boolean(state.filters[key]);
       });
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            filters: state.filters,
+            tasks: state.tasks,
+            journals: state.journals,
+            habits: state.habits
+          })
+        );
+        if (typeof window.syncCalendarToCloud === "function") {
+          window.syncCalendarToCloud({
+            filters: state.filters,
+            tasks: state.tasks,
+            journals: state.journals,
+            habits: state.habits
+          });
+        }
+      } catch (err) {
+        console.error("Failed to save state:", err);
+      }
     }
 
     function renderCalendarGrid() {
@@ -2255,5 +2219,125 @@
     setInterval(updateLiveClock, 15000);
     renderAll();
   </script>
+  
+  <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
+            authDomain: "journalcalendar-11912.firebaseapp.com",
+            projectId: "journalcalendar-11912",
+            storageBucket: "journalcalendar-11912.firebasestorage.app",
+            messagingSenderId: "729503662445",
+            appId: "1:729503662445:web:e86dd974fcfba248851a64",
+            measurementId: "G-473VRWBGEZ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        let currentUser = null;
+
+        const loginBtn = document.getElementById("google-login-btn");
+        const logoutBtn = document.getElementById("google-logout-btn");
+        const statusEl = document.getElementById("auth-status");
+
+        loginBtn.addEventListener("click", async () => {
+            try {
+            await signInWithPopup(auth, provider);
+            } catch (err) {
+            console.error("Google sign-in error:", err);
+            if (typeof showToast === "function") showToast("Sign-in failed — check authorized domain");
+            }
+        });
+
+        logoutBtn.addEventListener("click", async () => {
+            await signOut(auth);
+            if (typeof showToast === "function") showToast("Signed out (using local browser storage)");
+        });
+
+        async function pushStateToCloud(payload) {
+            if (!currentUser) return;
+            try {
+            const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
+            await setDoc(
+                userDocRef,
+                {
+                filters: payload.filters || {},
+                tasks: payload.tasks || {},
+                journals: payload.journals || {},
+                habits: payload.habits || {},
+                updatedAt: new Date().toISOString()
+                },
+                { merge: true }
+            );
+            } catch (err) {
+            console.error("Firestore save error:", err);
+            }
+        }
+
+        async function pullStateFromCloud(uid) {
+            const userDocRef = doc(db, "users", uid, "calendar", "main");
+            const snap = await getDoc(userDocRef);
+            return snap.exists() ? snap.data() : null;
+        }
+
+        // Called by your main script whenever state changes
+        window.syncCalendarToCloud = (payload) => {
+            pushStateToCloud(payload);
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+            loginBtn.hidden = true;
+            logoutBtn.hidden = false;
+            statusEl.textContent = `Cloud: ${user.email}`;
+
+            const cloudData = await pullStateFromCloud(user.uid);
+            if (cloudData && typeof state !== "undefined") {
+                if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
+                if (cloudData.tasks) state.tasks = cloudData.tasks;
+                if (cloudData.journals) state.journals = cloudData.journals;
+                if (cloudData.habits) state.habits = cloudData.habits;
+
+                localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({
+                    filters: state.filters,
+                    tasks: state.tasks,
+                    journals: state.journals,
+                    habits: state.habits
+                })
+                );
+
+                if (typeof renderAll === "function") renderAll();
+                if (typeof showToast === "function") showToast("Synced with Google Cloud");
+            } else if (typeof state !== "undefined") {
+                // First-time sign-in: upload current local state to Firestore
+                await pushStateToCloud(state);
+            }
+            } else {
+            loginBtn.hidden = false;
+            logoutBtn.hidden = true;
+            statusEl.textContent = "Local only";
+            }
+            });
+    </script>
 </body>
 </html>
