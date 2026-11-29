@@ -125,7 +125,7 @@
             <button
               type="button"
               data-preset="all"
-              class="px-2 py-1 rounded-md hover:bg-white text-slate-700 transition cursor-pointer"
+              class="px-2 py-1 rounded-md transition cursor-pointer"
               title="Turn ON all calendars & overlays"
             >
               All Layers
@@ -133,7 +133,7 @@
             <button
               type="button"
               data-preset="client"
-              class="px-2 py-1 rounded-md bg-blue-600 text-white shadow-xs hover:bg-blue-700 transition cursor-pointer flex items-center gap-1"
+              class="px-2 py-1 rounded-md transition cursor-pointer flex items-center gap-1"
               title="Screen Record Mode: Hides University (MCU) & Personal Habits; keeps Work (Hourglass Enterprise) + Social Media + Holidays"
             >
               <span>🎥</span> Client Mode
@@ -141,7 +141,7 @@
             <button
               type="button"
               data-preset="mcu"
-              class="px-2 py-1 rounded-md hover:bg-white text-slate-700 transition cursor-pointer"
+              class="px-2 py-1 rounded-md transition cursor-pointer"
               title="Focus on University (MCU) + Holidays"
             >
               🎓 MCU Focus
@@ -1348,6 +1348,59 @@
       });
     }
 
+    const PRESET_CONFIGS = {
+      all: {
+        WORK: true, MCU: true, FREELANCE: true, SOCIAL: true,
+        MM: true, TH: true, US: true, BUDDHIST: true,
+        CULTURAL: true, MOON: true, JOURNAL: true, HABITS: true
+      },
+      client: {
+        WORK: true, SOCIAL: true, MM: true, TH: true, US: true,
+        BUDDHIST: true, CULTURAL: true, MOON: true,
+        MCU: false, FREELANCE: false, JOURNAL: false, HABITS: false
+      },
+      mcu: {
+        MCU: true, WORK: false, FREELANCE: false, SOCIAL: false,
+        MM: true, TH: true, US: false, BUDDHIST: true,
+        CULTURAL: false, MOON: false, JOURNAL: true, HABITS: true
+      }
+    };
+
+    const PRESET_ACTIVE_CLASSES = {
+      all: ["bg-slate-900", "text-white", "shadow-xs", "hover:bg-slate-800"],
+      client: ["bg-blue-600", "text-white", "shadow-xs", "hover:bg-blue-700"],
+      mcu: ["bg-purple-600", "text-white", "shadow-xs", "hover:bg-purple-700"]
+    };
+    const PRESET_INACTIVE_CLASSES = ["hover:bg-white", "text-slate-700"];
+
+    function getActivePreset() {
+      for (const [presetName, cfg] of Object.entries(PRESET_CONFIGS)) {
+        const matches = Object.keys(cfg).every(
+          (k) => Boolean(state.filters[k]) === Boolean(cfg[k])
+        );
+        if (matches) return presetName;
+      }
+      return null;
+    }
+
+    function syncPresetButtons() {
+      const activePreset = getActivePreset();
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        const preset = btn.dataset.preset;
+        const isActive = preset === activePreset;
+        Object.values(PRESET_ACTIVE_CLASSES).flat().forEach((c) => btn.classList.remove(c));
+        PRESET_INACTIVE_CLASSES.forEach((c) => btn.classList.remove(c));
+
+        if (isActive && PRESET_ACTIVE_CLASSES[preset]) {
+          btn.classList.add(...PRESET_ACTIVE_CLASSES[preset]);
+          btn.setAttribute("aria-pressed", "true");
+        } else {
+          btn.classList.add(...PRESET_INACTIVE_CLASSES);
+          btn.setAttribute("aria-pressed", "false");
+        }
+      });
+    }
+
     function persistState() {
       try {
         localStorage.setItem(
@@ -1923,6 +1976,7 @@
 
     function renderAll() {
       syncFilterCheckboxes();
+      syncPresetButtons();
       renderCalendarGrid();
       renderDayInspector();
       renderMonthSummary();
@@ -1988,37 +2042,14 @@
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const preset = btn.dataset.preset;
+        const cfg = PRESET_CONFIGS[preset];
+        if (!cfg) return;
+        Object.assign(state.filters, cfg);
         if (preset === "all") {
-          Object.keys(state.filters).forEach((k) => (state.filters[k] = true));
           showToast("All calendars & overlays enabled");
         } else if (preset === "client") {
-          // Turn OFF University (MCU), Freelance, Journal & Personal Habits; Turn ON Work (Hourglass Enterprise) + Social Media + Holidays
-          state.filters.WORK = true;
-          state.filters.SOCIAL = true;
-          state.filters.MM = true;
-          state.filters.TH = true;
-          state.filters.US = true;
-          state.filters.BUDDHIST = true;
-          state.filters.CULTURAL = true;
-          state.filters.MOON = true;
-          state.filters.MCU = false;
-          state.filters.FREELANCE = false;
-          state.filters.JOURNAL = false;
-          state.filters.HABITS = false;
           showToast("🎥 Client Screen-Record Mode: Work (Hourglass) + Social Media ON, MCU/Personal OFF");
         } else if (preset === "mcu") {
-          state.filters.MCU = true;
-          state.filters.WORK = false;
-          state.filters.FREELANCE = false;
-          state.filters.SOCIAL = false;
-          state.filters.MM = true;
-          state.filters.TH = true;
-          state.filters.US = false;
-          state.filters.BUDDHIST = true;
-          state.filters.CULTURAL = false;
-          state.filters.MOON = false;
-          state.filters.JOURNAL = true;
-          state.filters.HABITS = true;
           showToast("🎓 MCU University Focus Mode enabled");
         }
         persistState();
@@ -2221,7 +2252,7 @@
     renderAll();
   </script>
 
-  <!-- JS script 1 Start (Gemini) -->
+  <!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) --><!-- JS script 1 Start (Gemini) -->
   
   <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -2238,7 +2269,7 @@
             getDoc,
             setDoc
         } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-// API KEYS/
+// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/
         const firebaseConfig = {
             apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
             authDomain: "journalcalendar-11912.firebaseapp.com",
@@ -2248,7 +2279,7 @@
             appId: "1:729503662445:web:e86dd974fcfba248851a64",
             measurementId: "G-473VRWBGEZ"
         };
-// API Keys/
+// API Keys/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/// API KEYS/
 
 
         const app = initializeApp(firebaseConfig);
@@ -2344,6 +2375,7 @@
             }
             });
     </script>
-<!-- JS script 1 end (Gemini) -->
+<!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) --><!-- JS script 1 end (Gemini) -->
 </body>
 </html>
+```[cite: 1]
