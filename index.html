@@ -44,6 +44,94 @@
       transform: scale(0.86);
     }
   </style>
+
+<button id="google-login-btn" type="button">Sign in with Google</button>
+<span id="auth-status">Local mode (not signed in)</span>
+<button id="google-logout-btn" type="button" hidden>Sign out</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  let currentUser = null;
+
+  const loginBtn = document.getElementById("google-login-btn");
+  const logoutBtn = document.getElementById("google-logout-btn");
+  const statusEl = document.getElementById("auth-status");
+
+  loginBtn.addEventListener("click", async () => {
+    await signInWithPopup(auth, provider);
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  // Save calendar state both locally and to Firestore when signed in
+  async function saveCalendarState(stateObj) {
+    localStorage.setItem("journalCalendarState", JSON.stringify(stateObj));
+    if (!currentUser) return;
+
+    const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
+    await setDoc(userDocRef, {
+      ...stateObj,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  }
+
+  // Load saved state from Firestore when signed in
+  async function loadCloudState(uid) {
+    const userDocRef = doc(db, "users", uid, "calendar", "main");
+    const snap = await getDoc(userDocRef);
+    if (snap.exists()) {
+      const cloudData = snap.data();
+      localStorage.setItem("journalCalendarState", JSON.stringify(cloudData));
+      return cloudData;
+    }
+    return null;
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      loginBtn.hidden = true;
+      logoutBtn.hidden = false;
+      statusEl.textContent = `Synced as ${user.email}`;
+      await loadCloudState(user.uid);
+      // Call your existing render function here with the loaded state
+    } else {
+      loginBtn.hidden = false;
+      logoutBtn.hidden = true;
+      statusEl.textContent = "Local mode (not signed in)";
+    }
+  });
+</script>
 </head>
 <body class="bg-slate-100/80 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
