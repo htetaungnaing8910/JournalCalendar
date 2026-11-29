@@ -177,7 +177,7 @@
           </div>
         </div>
       </div>
-
+<!-- Gemini AI help - Sign in with Google Start -->
             <!-- Inside <header> (e.g., next to Export / Import) -->
         <div id="cloud-auth-bar" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px]">
         <button
@@ -197,7 +197,7 @@
             Sign out
         </button>
         </div>
-
+<!-- Gemini AI help - Sign in with Google End -->
       <!-- Row 2: Compact Toggleable Calendar Layer Switches (All independent On/Off) -->
       <div id="layer-switches-bar" class="mt-1.5 pt-1.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
         <!-- Personal / Work / Academic Tabs -->
@@ -1159,7 +1159,8 @@
     };
 
     const STORAGE_KEY = "creatorLifeOS_2026_2028_v1";
-
+// JS code under storage key/
+// Gemini AI help JS code under storage key Start/// Gemini AI help JS code under storage key Start/// Gemini AI help JS code under storage key Start/
     function persistState() {
       try {
         localStorage.setItem(
@@ -1183,7 +1184,7 @@
         console.error("Failed to save state:", err);
       }
     }
-
+// Gemini AI help JS code under storage key End/// Gemini AI help JS code under storage key End/// Gemini AI help JS code under storage key End/
     function getLiveTodayKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -2219,6 +2220,8 @@
     setInterval(updateLiveClock, 15000);
     renderAll();
   </script>
+
+  <!-- JS script 1 Start (Gemini) -->
   
   <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -2235,7 +2238,7 @@
             getDoc,
             setDoc
         } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
+// API KEYS/
         const firebaseConfig = {
             apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
             authDomain: "journalcalendar-11912.firebaseapp.com",
@@ -2245,6 +2248,8 @@
             appId: "1:729503662445:web:e86dd974fcfba248851a64",
             measurementId: "G-473VRWBGEZ"
         };
+// API Keys/
+
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -2339,5 +2344,6 @@
             }
             });
     </script>
+<!-- JS script 1 end (Gemini) -->
 </body>
 </html>
