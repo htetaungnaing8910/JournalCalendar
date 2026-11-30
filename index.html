@@ -178,27 +178,30 @@
           </div>
         </div>
       </div>
-<!-- Gemini AI help - Sign in with Google Start -->
-            <!-- Inside <header> (e.g., next to Export / Import) -->
-        <div id="cloud-auth-bar" class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1 text-[11px]">
-        <button
+
+      <!-- Sign in with Google Bar -->
+      <div id="cloud-auth-bar" class="mt-1.5 flex items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px]">
+        <div class="flex items-center gap-2">
+          <button
             id="google-login-btn"
             type="button"
             class="px-2 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-950 font-bold cursor-pointer"
-        >
+          >
             Sign in with Google
-        </button>
-        <span id="auth-status" class="text-slate-300 font-medium whitespace-nowrap">Local only</span>
-        <button
+          </button>
+          <span id="auth-status" class="text-slate-300 font-medium whitespace-nowrap">Local only</span>
+          <button
             id="google-logout-btn"
             type="button"
             hidden
             class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold cursor-pointer"
-        >
+          >
             Sign out
-        </button>
+          </button>
         </div>
-<!-- Gemini AI help - Sign in with Google End -->
+        <span class="text-[10px] text-slate-400 hidden sm:inline">Double-click any date cell (or click +) to quick-add</span>
+      </div>
+
       <!-- Row 2: Compact Toggleable Calendar Layer Switches (All independent On/Off) -->
       <div id="layer-switches-bar" class="mt-1.5 pt-1.5 border-t border-slate-800 flex flex-wrap items-center gap-1.5">
         <!-- Personal / Work / Academic Tabs -->
@@ -304,7 +307,7 @@
           </span>
         </label>
 
-        <!-- PASTE HERE: Toggleable 7-Day Weather Layer Switch -->
+        <!-- Toggleable 7-Day Weather Layer Switch -->
         <label class="cursor-pointer select-none">
           <input type="checkbox" id="filter-WEATHER" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
@@ -333,7 +336,7 @@
               November 2026
             </h2>
             <span id="active-month-range-tag" class="text-[11px] font-medium text-slate-400">
-              Click any date cell to journal, schedule tasks, or tick habits
+              <strong class="text-slate-200">Double-click</strong> any date cell to write Journal, Work, MCU, or Freelance
             </span>
           </div>
 
@@ -393,7 +396,7 @@
             </span>
           </div>
 
-          <!-- PASTE HERE: Selected Date 7-Day Weather Forecast Strip -->
+          <!-- Selected Date 7-Day Weather Forecast Strip -->
           <div id="selected-weather-box" class="hidden mt-3 p-2.5 rounded-xl bg-cyan-950/45 border border-cyan-800/60 text-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -561,6 +564,139 @@
     </div>
   </main>
 
+  <!-- ======================================================================= -->
+  <!-- DOUBLE-CLICK CELL QUICK-ADD MODAL (JOURNAL / WORK / MCU / FREELANCE)    -->
+  <!-- ======================================================================= -->
+  <div
+    id="quick-add-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quick-add-date-label"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3"
+  >
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3.5">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">
+            Quick Add on Date
+          </span>
+          <h3 id="quick-add-date-label" class="text-base font-extrabold text-white mt-0.5">
+            Monday, November 30, 2026
+          </h3>
+        </div>
+        <button
+          id="quick-add-close"
+          type="button"
+          aria-label="Close Quick Add"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Target Selector Pills: Journal, Work (Hourglass), University (MCU), Freelance -->
+      <div>
+        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+          Choose Calendar or Journal
+        </span>
+        <div class="grid grid-cols-2 gap-1.5" id="quick-add-type-group">
+          <button
+            type="button"
+            data-quick-type="JOURNAL"
+            class="px-2.5 py-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span>📓</span> <span>Journal</span>
+          </button>
+          <button
+            type="button"
+            data-quick-type="WORK"
+            class="px-2.5 py-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span>💼</span> <span>Work (Hourglass)</span>
+          </button>
+          <button
+            type="button"
+            data-quick-type="MCU"
+            class="px-2.5 py-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span>🎓</span> <span>University (MCU)</span>
+          </button>
+          <button
+            type="button"
+            data-quick-type="FREELANCE"
+            class="px-2.5 py-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span>🚀</span> <span>Freelance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="quick-add-form" class="space-y-3">
+        <!-- Journal Status Row (Shown when Journal is selected) -->
+        <div id="quick-add-journal-options">
+          <label for="quick-add-journal-status" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+            Journal Ink Style
+          </label>
+          <select
+            id="quick-add-journal-status"
+            class="w-full px-2.5 py-2 text-xs font-semibold bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none cursor-pointer"
+          >
+            <option value="plan">🔵 Future Plan (Blue)</option>
+            <option value="happened">⚫ Made It / Happened / Reflection</option>
+          </select>
+        </div>
+
+        <!-- Time Row (Shown when Work, MCU, or Freelance is selected) -->
+        <div id="quick-add-task-options" class="hidden">
+          <label for="quick-add-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+            Time (Optional)
+          </label>
+          <input
+            type="time"
+            id="quick-add-time"
+            class="w-full px-2.5 py-2 text-xs bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none"
+          />
+        </div>
+
+        <!-- Note / Title Input -->
+        <div>
+          <label for="quick-add-input" id="quick-add-input-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+            Write Note
+          </label>
+          <textarea
+            id="quick-add-input"
+            rows="3"
+            required
+            maxlength="240"
+            placeholder="Write your journal note or task..."
+            class="w-full px-3 py-2 text-xs bg-slate-950 text-white placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-[10px] text-slate-400">Enter to save · Shift+Enter for new line</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="quick-add-cancel"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-1.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 text-xs font-extrabold transition cursor-pointer"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div
     id="toast-banner"
@@ -579,10 +715,8 @@
      * ============================================================================
      */
     const MONTHS_TIMELINE = [];
-    // Nov 2026 & Dec 2026
     MONTHS_TIMELINE.push({ year: 2026, month: 10 }); // Nov 2026
     MONTHS_TIMELINE.push({ year: 2026, month: 11 }); // Dec 2026
-    // All 12 months of 2027 & 2028
     for (const y of [2027, 2028]) {
       for (let m = 0; m < 12; m++) {
         MONTHS_TIMELINE.push({ year: y, month: m });
@@ -822,7 +956,6 @@
      * ============================================================================
      */
     const BUDDHIST_HOLIDAYS = {
-      // Nov - Dec 2026
       "2026-11-02": { title: "Wan Phra (8th Waning)", thai: "วันพระ แรม ๘ ค่ำ เดือน ๑๑" },
       "2026-11-09": { title: "Wan Phra (15th Waning)", thai: "วันพระ แรม ๑๕ ค่ำ เดือน ๑๑" },
       "2026-11-17": { title: "Wan Phra (8th Waxing)", thai: "วันพระ ขึ้น ๘ ค่ำ เดือน ๑๒" },
@@ -832,7 +965,6 @@
       "2026-12-16": { title: "Wan Phra (8th Waxing)", thai: "วันพระ ขึ้น ๘ ค่ำ เดือน ๑" },
       "2026-12-23": { title: "Wan Phra (15th Waxing)", thai: "วันพระ ขึ้น ๑๕ ค่ำ เดือน ๑" },
 
-      // 2027
       "2027-01-01": { title: "Wan Phra (8th Waning)", thai: "วันพระ แรม ๘ ค่ำ เดือน ๑" },
       "2027-01-07": { title: "Wan Phra (14th Waning)", thai: "วันพระ แรม ๑๔ ค่ำ เดือน ๑" },
       "2027-01-15": { title: "Wan Phra (8th Waxing)", thai: "วันพระ ขึ้น ๘ ค่ำ เดือน ๒" },
@@ -886,7 +1018,6 @@
       "2027-12-21": { title: "Wan Phra (8th Waning)", thai: "วันพระ แรม ๘ ค่ำ เดือน ๑" },
       "2027-12-27": { title: "Wan Phra (14th Waning)", thai: "วันพระ แรม ๑๔ ค่ำ เดือน ๑" },
 
-      // 2028
       "2028-01-04": { title: "Wan Phra (8th Waxing)", thai: "วันพระ ขึ้น ๘ ค่ำ เดือน ๒" },
       "2028-01-11": { title: "Wan Phra (15th Waxing)", thai: "วันพระ ขึ้น ๑๕ ค่ำ เดือน ๒" },
       "2028-01-19": { title: "Wan Phra (8th Waning)", thai: "วันพระ แรม ๘ ค่ำ เดือน ๒" },
@@ -947,7 +1078,6 @@
      * ============================================================================
      */
     const MOON_PHASES = {
-      // Nov - Dec 2026
       "2026-11-01": { phase: "Last Quarter", icon: "🌗" },
       "2026-11-09": { phase: "New Moon", icon: "🌑" },
       "2026-11-17": { phase: "First Quarter", icon: "🌓" },
@@ -958,7 +1088,6 @@
       "2026-12-24": { phase: "Full Moon", icon: "🌕" },
       "2026-12-30": { phase: "Last Quarter", icon: "🌗" },
 
-      // 2027
       "2027-01-08": { phase: "New Moon", icon: "🌑" },
       "2027-01-16": { phase: "First Quarter", icon: "🌓" },
       "2027-01-22": { phase: "Full Moon", icon: "🌕" },
@@ -1009,7 +1138,6 @@
       "2027-12-20": { phase: "Last Quarter", icon: "🌗" },
       "2027-12-28": { phase: "New Moon", icon: "🌑" },
 
-      // 2028 (Leap Year)
       "2028-01-04": { phase: "First Quarter", icon: "🌓" },
       "2028-01-12": { phase: "Full Moon", icon: "🌕" },
       "2028-01-20": { phase: "Last Quarter", icon: "🌗" },
@@ -1070,10 +1198,9 @@
     function getSocialMediaEvents(dateKey) {
       const [y, m, d] = dateKey.split("-").map(Number);
       const dateObj = new Date(y, m - 1, d);
-      const dow = dateObj.getDay(); // 0=Sun, 6=Sat
+      const dow = dateObj.getDay();
       const results = [];
 
-      // Fixed annual creator / marketing dates
       const fixedMap = {
         "01-01": "New Year Campaign Launch",
         "01-16": "Thai Teachers' Day (วันครู)",
@@ -1102,12 +1229,10 @@
         results.push(fixedMap[mmdd]);
       }
 
-      // Thai National Children's Day: 2nd Saturday of January
       if (m === 1 && dow === 6 && d >= 8 && d <= 14) {
         results.push("Thai National Children's Day (วันเด็กแห่งชาติ)");
       }
 
-      // Black Friday (Friday after 4th Thursday of Nov) & Cyber Monday
       if (m === 11 && dow === 5 && d >= 23 && d <= 29) {
         results.push("Black Friday Ad Rush");
       }
@@ -1115,7 +1240,6 @@
         results.push("Cyber Monday Promo");
       }
       if (m === 12 && dow === 1 && d <= 2) {
-        // Check if Nov 26/27 was Black Friday
         const prevFri = new Date(y, 10, d + 30 - 3);
         if (prevFri.getDate() >= 26) {
           results.push("Cyber Monday Promo");
@@ -1258,8 +1382,7 @@
     }
 
     const STORAGE_KEY = "creatorLifeOS_2026_2028_v1";
-// JS code under storage key/
-// Gemini AI help JS code under storage key Start/// Gemini AI help JS code under storage key Start/// Gemini AI help JS code under storage key Start/
+
     function persistState() {
       try {
         localStorage.setItem(
@@ -1283,7 +1406,7 @@
         console.error("Failed to save state:", err);
       }
     }
-// Gemini AI help JS code under storage key End/// Gemini AI help JS code under storage key End/// Gemini AI help JS code under storage key End/
+
     function getLiveTodayKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1295,7 +1418,7 @@
     function findTimelineIndexForDate(dateKey) {
       const [y, m] = dateKey.split("-").map(Number);
       const idx = MONTHS_TIMELINE.findIndex((item) => item.year === y && item.month === m - 1);
-      return idx >= 0 ? idx : 0; // Defaults to Nov 2026 if outside range
+      return idx >= 0 ? idx : 0;
     }
 
     function buildSeedData(todayKey) {
@@ -1515,30 +1638,6 @@
       });
     }
 
-    function persistState() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            filters: state.filters,
-            tasks: state.tasks,
-            journals: state.journals,
-            habits: state.habits
-          })
-        );
-        if (typeof window.syncCalendarToCloud === "function") {
-          window.syncCalendarToCloud({
-            filters: state.filters,
-            tasks: state.tasks,
-            journals: state.journals,
-            habits: state.habits
-          });
-        }
-      } catch (err) {
-        console.error("Failed to save state:", err);
-      }
-    }
-
     function renderCalendarGrid() {
       const grid = document.getElementById("calendar-grid");
       const titleEl = document.getElementById("active-month-title");
@@ -1588,7 +1687,6 @@
         const dayJournals = state.filters.JOURNAL ? state.journals[dateKey] || [] : [];
         const dayHabits = state.habits[dateKey] || {};
 
-        // Build stacked content pills
         const badges = [];
 
         // 1. Custom Tasks (Work: Hourglass, University: MCU, Freelance)
@@ -1604,7 +1702,7 @@
           `);
         });
 
-        // 2. Color-Coded Journal Entries (Blue = Future Plan, White on Black = Made It, Strikethrough Blue = Cancelled)
+        // 2. Color-Coded Journal Entries
         dayJournals.forEach((j) => {
           const normStatus = normalizeJournalStatus(j.status);
           const st = JOURNAL_STATUS_STYLES[normStatus] || JOURNAL_STATUS_STYLES.plan;
@@ -1701,7 +1799,8 @@
             role="button"
             tabindex="0"
             data-date="${dateKey}"
-            class="group relative min-h-[146px] sm:min-h-[172px] p-1.5 sm:p-2 flex flex-col justify-between transition cursor-pointer focus:outline-none ${
+            title="Double-click (or click +) to write Journal, Work, MCU, or Freelance"
+            class="group relative min-h-[146px] sm:min-h-[172px] p-1.5 sm:p-2 flex flex-col justify-between transition cursor-pointer select-none focus:outline-none ${
               isSelected
                 ? "bg-blue-950/35 ring-2 ring-inset ring-white z-10"
                 : isToday
@@ -1711,7 +1810,7 @@
                 : "bg-slate-900 hover:bg-slate-800/75"
             }"
           >
-            <!-- Top Row: Date Number (SAT & SUN in RED), Today Pill, Weather, Wan Phra & Moon -->
+            <!-- Top Row: Date Number, Quick + Button, Weather, Wan Phra & Moon -->
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
                 <div class="flex items-center gap-1">
@@ -1733,6 +1832,14 @@
                       ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950">Today</span>`
                       : ""
                   }
+                  <button
+                    type="button"
+                    data-quick-add-date="${dateKey}"
+                    title="Quick Add Journal, Work, MCU, or Freelance on ${dateKey}"
+                    class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded-md bg-slate-800 hover:bg-white hover:text-slate-950 text-slate-300 border border-slate-700 text-xs font-extrabold flex items-center justify-center transition cursor-pointer"
+                  >
+                    +
+                  </button>
                 </div>
 
                 <div class="flex items-center gap-1">
@@ -1808,7 +1915,7 @@
         moonBadge.classList.remove("inline-flex");
       }
 
-      // Weather Strip in Inspector (7-day forecast window)
+      // Weather Strip in Inspector
       const weatherBox = document.getElementById("selected-weather-box");
       const weatherInfo = state.filters.WEATHER ? weatherCache.byDate[dateKey] : null;
       if (weatherInfo) {
@@ -1844,7 +1951,7 @@
         `;
       }).join("");
 
-      // 2. Render Color-Coded Journal Entries with One-Tap Color Overwrite Buttons
+      // 2. Render Color-Coded Journal Entries
       const journals = state.journals[dateKey] || [];
       const journalListEl = document.getElementById("selected-journal-list");
 
@@ -1922,7 +2029,7 @@
           .join("");
       }
 
-      // 3. Render Multi-Calendar Tasks (Work: Hourglass Enterprise, University: MCU, Freelance)
+      // 3. Render Multi-Calendar Tasks
       const tasks = state.tasks[dateKey] || [];
       document.getElementById("tasks-count-badge").textContent = `${tasks.length} ${tasks.length === 1 ? "item" : "items"}`;
       const tasksListEl = document.getElementById("selected-tasks-list");
@@ -2122,7 +2229,148 @@
 
     /**
      * ============================================================================
-     * 11. INTERACTIVE EVENT LISTENERS
+     * 11. DOUBLE-CLICK CELL QUICK-ADD MODAL LOGIC
+     * ============================================================================
+     */
+    const quickAddState = {
+      dateKey: null,
+      type: "JOURNAL" // "JOURNAL" | "WORK" | "MCU" | "FREELANCE"
+    };
+
+    const QUICK_TYPE_ACTIVE_STYLES = {
+      JOURNAL:   ["bg-sky-600", "border-sky-400", "text-white"],
+      WORK:      ["bg-blue-600", "border-blue-400", "text-white"],
+      MCU:       ["bg-purple-600", "border-purple-400", "text-white"],
+      FREELANCE: ["bg-teal-600", "border-teal-400", "text-white"]
+    };
+    const QUICK_TYPE_INACTIVE_STYLES = ["bg-slate-950", "border-slate-800", "text-slate-300", "hover:bg-slate-800"];
+
+    function setQuickAddType(type) {
+      quickAddState.type = type;
+
+      document.querySelectorAll("[data-quick-type]").forEach((btn) => {
+        const btnType = btn.dataset.quickType;
+        Object.values(QUICK_TYPE_ACTIVE_STYLES).flat().forEach((c) => btn.classList.remove(c));
+        QUICK_TYPE_INACTIVE_STYLES.forEach((c) => btn.classList.remove(c));
+
+        if (btnType === type) {
+          btn.classList.add(...QUICK_TYPE_ACTIVE_STYLES[btnType]);
+        } else {
+          btn.classList.add(...QUICK_TYPE_INACTIVE_STYLES);
+        }
+      });
+
+      const journalOpts = document.getElementById("quick-add-journal-options");
+      const taskOpts = document.getElementById("quick-add-task-options");
+      const inputLabel = document.getElementById("quick-add-input-label");
+      const inputEl = document.getElementById("quick-add-input");
+
+      if (type === "JOURNAL") {
+        journalOpts.classList.remove("hidden");
+        taskOpts.classList.add("hidden");
+        inputLabel.textContent = "Write Journal Note";
+        inputEl.placeholder = "Write a future plan (Blue) or made it / reflection (White on Black)...";
+        inputEl.maxLength = 240;
+      } else {
+        journalOpts.classList.add("hidden");
+        taskOpts.classList.remove("hidden");
+        const calName = TASK_CALENDAR_STYLES[type]?.name || type;
+        inputLabel.textContent = `Write ${calName} Item`;
+        inputEl.placeholder =
+          type === "WORK"
+            ? "e.g., Hourglass client creative review..."
+            : type === "MCU"
+            ? "e.g., MCU assignment submission, class lecture..."
+            : "e.g., Freelance client content delivery...";
+        inputEl.maxLength = 80;
+      }
+    }
+
+    function openQuickAddModal(dateKey) {
+      quickAddState.dateKey = dateKey;
+      selectDate(dateKey);
+
+      document.getElementById("quick-add-date-label").textContent = formatHumanDate(dateKey);
+      document.getElementById("quick-add-input").value = "";
+      document.getElementById("quick-add-time").value = "";
+      setQuickAddType(quickAddState.type);
+
+      const modal = document.getElementById("quick-add-modal");
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        document.getElementById("quick-add-input").focus();
+      }, 25);
+    }
+
+    function closeQuickAddModal() {
+      document.getElementById("quick-add-modal").classList.add("hidden");
+      quickAddState.dateKey = null;
+    }
+
+    document.querySelectorAll("[data-quick-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setQuickAddType(btn.dataset.quickType);
+        document.getElementById("quick-add-input").focus();
+      });
+    });
+
+    document.getElementById("quick-add-close").addEventListener("click", closeQuickAddModal);
+    document.getElementById("quick-add-cancel").addEventListener("click", closeQuickAddModal);
+
+    // Close when clicking dark backdrop
+    document.getElementById("quick-add-modal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeQuickAddModal();
+    });
+
+    // Submit on Enter (Shift+Enter adds newline)
+    document.getElementById("quick-add-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("quick-add-form").requestSubmit();
+      }
+    });
+
+    document.getElementById("quick-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dateKey = quickAddState.dateKey || state.selectedDate;
+      const inputEl = document.getElementById("quick-add-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      if (quickAddState.type === "JOURNAL") {
+        const statusVal = document.getElementById("quick-add-journal-status").value;
+        if (!state.journals[dateKey]) state.journals[dateKey] = [];
+        state.journals[dateKey].push({
+          id: "j-" + Date.now().toString(36),
+          text,
+          status: normalizeJournalStatus(statusVal)
+        });
+        state.filters.JOURNAL = true;
+        persistState();
+        renderAll();
+        closeQuickAddModal();
+        showToast("Journal note saved");
+      } else {
+        const calKey = quickAddState.type;
+        const timeVal = document.getElementById("quick-add-time").value || "";
+        if (!state.tasks[dateKey]) state.tasks[dateKey] = [];
+        state.tasks[dateKey].push({
+          id: "t-" + Date.now().toString(36),
+          calendar: calKey,
+          time: timeVal,
+          title: text
+        });
+        state.filters[calKey] = true;
+        persistState();
+        renderAll();
+        closeQuickAddModal();
+        showToast(`Added to ${TASK_CALENDAR_STYLES[calKey].short}`);
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 12. INTERACTIVE EVENT LISTENERS
      * ============================================================================
      */
     function setTimelineIndex(idx) {
@@ -2169,7 +2417,7 @@
       showToast(`Jumped to Today (${formatHumanDate(today)})`);
     });
 
-    // Collapsible Layer Bar for maximum screen space
+    // Collapsible Layer Bar
     document.getElementById("toggle-layer-bar").addEventListener("click", (e) => {
       const bar = document.getElementById("layer-switches-bar");
       const hidden = bar.classList.toggle("hidden");
@@ -2206,8 +2454,12 @@
       });
     });
 
-    // Calendar Grid Click Delegation (Handles both Habit Mini-Icons and Day Selection)
+    // Calendar Grid Click & Double-Click Handler (Tracks consecutive clicks on same date so DOM re-render never drops 2nd click)
+    let lastCellClickDate = null;
+    let lastCellClickTime = 0;
+
     document.getElementById("calendar-grid").addEventListener("click", (e) => {
+      // 1. Mini habit icon click
       const habitBtn = e.target.closest("[data-habit-id]");
       if (habitBtn) {
         e.stopPropagation();
@@ -2215,9 +2467,29 @@
         return;
       }
 
+      // 2. Quick "+" button inside cell header
+      const quickBtn = e.target.closest("[data-quick-add-date]");
+      if (quickBtn) {
+        e.stopPropagation();
+        openQuickAddModal(quickBtn.dataset.quickAddDate);
+        return;
+      }
+
+      // 3. Date cell single-click vs double-click
       const cell = e.target.closest("[data-date]");
-      if (cell) {
-        selectDate(cell.dataset.date);
+      if (!cell) return;
+
+      const dateKey = cell.dataset.date;
+      const now = Date.now();
+
+      if (lastCellClickDate === dateKey && now - lastCellClickTime < 380) {
+        lastCellClickDate = null;
+        lastCellClickTime = 0;
+        openQuickAddModal(dateKey);
+      } else {
+        lastCellClickDate = dateKey;
+        lastCellClickTime = now;
+        selectDate(dateKey);
       }
     });
 
@@ -2228,7 +2500,7 @@
       toggleHabit(state.selectedDate, btn.dataset.inspectorHabit);
     });
 
-    // Add Journal Entry
+    // Add Journal Entry (Sidebar)
     document.getElementById("journal-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const textEl = document.getElementById("journal-text");
@@ -2250,7 +2522,7 @@
       showToast("Journal note saved");
     });
 
-    // Overwrite Journal Status (Blue Plan -> Black Made It / Strikethrough Cancelled) or Delete
+    // Overwrite Journal Status or Delete
     document.getElementById("selected-journal-list").addEventListener("click", (e) => {
       const statusBtn = e.target.closest("[data-journal-status-id]");
       if (statusBtn) {
@@ -2280,7 +2552,7 @@
       }
     });
 
-    // Add Multi-Calendar Task (Work: Hourglass Enterprise, University: MCU, Freelance)
+    // Add Multi-Calendar Task (Sidebar)
     document.getElementById("task-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const calEl = document.getElementById("task-calendar");
@@ -2375,8 +2647,14 @@
       e.target.value = "";
     });
 
-    // Keyboard Left/Right Month Navigation
+    // Keyboard Escape for Modal & Left/Right Month Navigation
     document.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("quick-add-modal");
+      if (!modal.classList.contains("hidden")) {
+        if (e.key === "Escape") closeQuickAddModal();
+        return;
+      }
+
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowLeft") setTimelineIndex(state.timelineIndex - 1);
@@ -2391,129 +2669,123 @@
     initWeatherForecast();
   </script>
 
-  <!-- JS script 1 Start (Gemini) -->
-  
+  <!-- Firebase Google Sign-In & Cloud Firestore Sync -->
   <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc
-        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-// API KEYS/
-        const firebaseConfig = {
-            apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
-            authDomain: "journalcalendar-11912.firebaseapp.com",
-            projectId: "journalcalendar-11912",
-            storageBucket: "journalcalendar-11912.firebasestorage.app",
-            messagingSenderId: "729503662445",
-            appId: "1:729503662445:web:e86dd974fcfba248851a64",
-            measurementId: "G-473VRWBGEZ"
-        };
-// API Keys/
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
+      authDomain: "journalcalendar-11912.firebaseapp.com",
+      projectId: "journalcalendar-11912",
+      storageBucket: "journalcalendar-11912.firebasestorage.app",
+      messagingSenderId: "729503662445",
+      appId: "1:729503662445:web:e86dd974fcfba248851a64",
+      measurementId: "G-473VRWBGEZ"
+    };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-        let currentUser = null;
+    let currentUser = null;
 
-        const loginBtn = document.getElementById("google-login-btn");
-        const logoutBtn = document.getElementById("google-logout-btn");
-        const statusEl = document.getElementById("auth-status");
+    const loginBtn = document.getElementById("google-login-btn");
+    const logoutBtn = document.getElementById("google-logout-btn");
+    const statusEl = document.getElementById("auth-status");
 
-        loginBtn.addEventListener("click", async () => {
-            try {
-            await signInWithPopup(auth, provider);
-            } catch (err) {
-            console.error("Google sign-in error:", err);
-            if (typeof showToast === "function") showToast("Sign-in failed — check authorized domain");
-            }
-        });
+    loginBtn.addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        if (typeof showToast === "function") showToast("Sign-in failed — check authorized domain");
+      }
+    });
 
-        logoutBtn.addEventListener("click", async () => {
-            await signOut(auth);
-            if (typeof showToast === "function") showToast("Signed out (using local browser storage)");
-        });
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      if (typeof showToast === "function") showToast("Signed out (using local browser storage)");
+    });
 
-        async function pushStateToCloud(payload) {
-            if (!currentUser) return;
-            try {
-            const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
-            await setDoc(
-                userDocRef,
-                {
-                filters: payload.filters || {},
-                tasks: payload.tasks || {},
-                journals: payload.journals || {},
-                habits: payload.habits || {},
-                updatedAt: new Date().toISOString()
-                },
-                { merge: true }
-            );
-            } catch (err) {
-            console.error("Firestore save error:", err);
-            }
+    async function pushStateToCloud(payload) {
+      if (!currentUser) return;
+      try {
+        const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
+        await setDoc(
+          userDocRef,
+          {
+            filters: payload.filters || {},
+            tasks: payload.tasks || {},
+            journals: payload.journals || {},
+            habits: payload.habits || {},
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error("Firestore save error:", err);
+      }
+    }
+
+    async function pullStateFromCloud(uid) {
+      const userDocRef = doc(db, "users", uid, "calendar", "main");
+      const snap = await getDoc(userDocRef);
+      return snap.exists() ? snap.data() : null;
+    }
+
+    window.syncCalendarToCloud = (payload) => {
+      pushStateToCloud(payload);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        loginBtn.hidden = true;
+        logoutBtn.hidden = false;
+        statusEl.textContent = `Cloud: ${user.email}`;
+
+        const cloudData = await pullStateFromCloud(user.uid);
+        if (cloudData && typeof state !== "undefined") {
+          if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
+          if (cloudData.tasks) state.tasks = cloudData.tasks;
+          if (cloudData.journals) state.journals = cloudData.journals;
+          if (cloudData.habits) state.habits = cloudData.habits;
+
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              filters: state.filters,
+              tasks: state.tasks,
+              journals: state.journals,
+              habits: state.habits
+            })
+          );
+
+          if (typeof renderAll === "function") renderAll();
+          if (typeof showToast === "function") showToast("Synced with Google Cloud");
+        } else if (typeof state !== "undefined") {
+          await pushStateToCloud(state);
         }
-
-        async function pullStateFromCloud(uid) {
-            const userDocRef = doc(db, "users", uid, "calendar", "main");
-            const snap = await getDoc(userDocRef);
-            return snap.exists() ? snap.data() : null;
-        }
-
-        // Called by your main script whenever state changes
-        window.syncCalendarToCloud = (payload) => {
-            pushStateToCloud(payload);
-        };
-
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            if (user) {
-            loginBtn.hidden = true;
-            logoutBtn.hidden = false;
-            statusEl.textContent = `Cloud: ${user.email}`;
-
-            const cloudData = await pullStateFromCloud(user.uid);
-            if (cloudData && typeof state !== "undefined") {
-                if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
-                if (cloudData.tasks) state.tasks = cloudData.tasks;
-                if (cloudData.journals) state.journals = cloudData.journals;
-                if (cloudData.habits) state.habits = cloudData.habits;
-
-                localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify({
-                    filters: state.filters,
-                    tasks: state.tasks,
-                    journals: state.journals,
-                    habits: state.habits
-                })
-                );
-
-                if (typeof renderAll === "function") renderAll();
-                if (typeof showToast === "function") showToast("Synced with Google Cloud");
-            } else if (typeof state !== "undefined") {
-                // First-time sign-in: upload current local state to Firestore
-                await pushStateToCloud(state);
-            }
-            } else {
-            loginBtn.hidden = false;
-            logoutBtn.hidden = true;
-            statusEl.textContent = "Local only";
-            }
-            });
-    </script>
-<!-- JS script 1 end (Gemini) -->
+      } else {
+        loginBtn.hidden = false;
+        logoutBtn.hidden = true;
+        statusEl.textContent = "Local only";
+      }
+    });
+  </script>
 </body>
 </html>
