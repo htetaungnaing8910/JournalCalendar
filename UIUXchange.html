@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026–2028 Multi-Layer Personal, Creator &amp; Work Calendar</title>
+  <title>CHRONO — 2026–2028 Multi-Layer Personal, Creator &amp; Work Calendar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,15 +55,20 @@
     <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5">
       <!-- Row 1: Brand + Live Today Clock + Month Nav + Quick Screen-Record Presets + Backup -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        
+
         <!-- Left: Brand & Live Date/Time Pill -->
         <div class="flex items-center gap-2.5">
           <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-white text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-xs">
-              26·28
+            <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs ring-1 ring-slate-600" aria-hidden="true">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />
+                <path d="M12 1.5 A10.5 10.5 0 0 0 12 22.5 A5.25 5.25 0 0 0 12 12 A5.25 5.25 0 0 1 12 1.5 Z" fill="#090d16" />
+                <circle cx="12" cy="6.75" r="1.7" fill="#090d16" />
+                <circle cx="12" cy="17.25" r="1.7" fill="#ffffff" />
+              </svg>
             </span>
-            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">
-              Creator &amp; Life OS
+            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-wider">
+              CHRONO
             </h1>
           </div>
 
@@ -199,12 +204,11 @@
             Sign out
           </button>
         </div>
-        <span class="text-[10px] text-slate-400 hidden sm:inline">Double-click any date cell (or click +) to quick-add</span>
+        <span class="text-[10px] text-slate-400 hidden sm:inline">Double-click cell to Quick-Add · Click 🔍 to zoom day</span>
       </div>
 
       <!-- Row 2: Compact Toggleable Calendar Layer Switches (All independent On/Off) -->
       <div id="layer-switches-bar" class="mt-1.5 pt-1.5 border-t border-slate-800 flex flex-wrap items-center gap-1.5">
-        <!-- Personal / Work / Academic Tabs -->
         <label class="cursor-pointer select-none">
           <input type="checkbox" id="filter-WORK" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
@@ -239,7 +243,6 @@
 
         <span class="h-4 w-px bg-slate-700 mx-0.5"></span>
 
-        <!-- Country, Buddhist, Cultural & Lunar Overlays -->
         <label class="cursor-pointer select-none">
           <input type="checkbox" id="filter-MM" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
@@ -290,7 +293,6 @@
 
         <span class="h-4 w-px bg-slate-700 mx-0.5"></span>
 
-        <!-- Personal Journal & Mini Habit Checklist Toggles -->
         <label class="cursor-pointer select-none">
           <input type="checkbox" id="filter-JOURNAL" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
@@ -307,7 +309,6 @@
           </span>
         </label>
 
-        <!-- Toggleable 7-Day Weather Layer Switch -->
         <label class="cursor-pointer select-none">
           <input type="checkbox" id="filter-WEATHER" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
@@ -336,7 +337,7 @@
               November 2026
             </h2>
             <span id="active-month-range-tag" class="text-[11px] font-medium text-slate-400">
-              <strong class="text-slate-200">Double-click</strong> any date cell to write Journal, Work, MCU, or Freelance
+              <strong class="text-slate-200">Double-click</strong> cell to add · <strong class="text-slate-200">🔍</strong> to zoom into day
             </span>
           </div>
 
@@ -392,8 +393,18 @@
                 Friday, November 27, 2026
               </h3>
             </div>
-            <span id="selected-moon-badge" class="hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700">
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="btn-zoom-selected-day"
+                type="button"
+                class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-white hover:text-slate-950 text-slate-200 border border-slate-700 transition cursor-pointer"
+                title="Open full zoomed-in Day View"
+              >
+                🔍 Expand
+              </button>
+              <span id="selected-moon-badge" class="hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700">
+              </span>
+            </div>
           </div>
 
           <!-- Selected Date 7-Day Weather Forecast Strip -->
@@ -462,6 +473,13 @@
                 placeholder="Write a future plan (Blue) or made it / reflection (White on Black)..."
                 class="w-full px-2.5 py-1.5 text-xs bg-slate-900 text-white placeholder-slate-500 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-none"
               ></textarea>
+              <input
+                type="text"
+                id="journal-location"
+                maxlength="180"
+                placeholder="📍 Optional place or Google Maps link..."
+                class="w-full px-2.5 py-1.5 text-xs bg-slate-900 text-white placeholder-slate-500 border border-slate-700 rounded-lg focus:outline-none"
+              />
               <div class="flex items-center justify-between gap-2">
                 <select
                   id="journal-status"
@@ -514,6 +532,14 @@
                   class="px-2 py-1.5 text-xs bg-slate-900 text-white border border-slate-700 rounded-lg focus:outline-none"
                 />
               </div>
+
+              <input
+                type="text"
+                id="task-location"
+                maxlength="180"
+                placeholder="📍 Optional place or Google Maps link..."
+                class="w-full px-2.5 py-1.5 text-xs bg-slate-900 text-white placeholder-slate-500 border border-slate-700 rounded-lg focus:outline-none"
+              />
 
               <div class="flex gap-1.5">
                 <input
@@ -572,9 +598,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="quick-add-date-label"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 overflow-y-auto"
   >
-    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3.5">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3 my-auto">
       <!-- Header -->
       <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800">
         <div>
@@ -633,8 +659,23 @@
       </div>
 
       <!-- Form -->
-      <form id="quick-add-form" class="space-y-3">
-        <!-- Journal Status Row (Shown when Journal is selected) -->
+      <form id="quick-add-form" class="space-y-2.5">
+        <!-- Note / Title Input -->
+        <div>
+          <label for="quick-add-input" id="quick-add-input-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+            Write Note
+          </label>
+          <textarea
+            id="quick-add-input"
+            rows="2"
+            required
+            maxlength="240"
+            placeholder="Write your journal note or task..."
+            class="w-full px-3 py-2 text-xs bg-slate-950 text-white placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Journal Status (Shown when Journal is selected) -->
         <div id="quick-add-journal-options">
           <label for="quick-add-journal-status" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
             Journal Ink Style
@@ -648,7 +689,7 @@
           </select>
         </div>
 
-        <!-- Time Row (Shown when Work, MCU, or Freelance is selected) -->
+        <!-- Time (Shown when Work, MCU, or Freelance is selected; optional) -->
         <div id="quick-add-task-options" class="hidden">
           <label for="quick-add-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
             Time (Optional)
@@ -660,23 +701,86 @@
           />
         </div>
 
-        <!-- Note / Title Input -->
+        <!-- Optional Start -> End Date Range -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="quick-add-start-date" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              Start Date
+            </label>
+            <input
+              type="date"
+              id="quick-add-start-date"
+              min="2026-11-01"
+              max="2028-12-31"
+              class="w-full px-2.5 py-1.5 text-xs bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="quick-add-end-date" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              End Date (Optional)
+            </label>
+            <input
+              type="date"
+              id="quick-add-end-date"
+              min="2026-11-01"
+              max="2028-12-31"
+              class="w-full px-2.5 py-1.5 text-xs bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Optional Google Maps Place / URL -->
         <div>
-          <label for="quick-add-input" id="quick-add-input-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-            Write Note
-          </label>
-          <textarea
-            id="quick-add-input"
-            rows="3"
-            required
-            maxlength="240"
-            placeholder="Write your journal note or task..."
-            class="w-full px-3 py-2 text-xs bg-slate-950 text-white placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
-          ></textarea>
+          <div class="flex items-center justify-between mb-1">
+            <label for="quick-add-map" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Google Maps Place or Link (Optional)
+            </label>
+            <a
+              id="quick-add-open-maps-btn"
+              href="https://www.google.com/maps"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 underline"
+            >
+              🗺️ Open Google Maps ↗
+            </a>
+          </div>
+          <input
+            type="text"
+            id="quick-add-map"
+            maxlength="220"
+            placeholder="e.g., ร้านอาหารไทย or paste Google Maps link..."
+            class="w-full px-2.5 py-1.5 text-xs bg-slate-950 text-white placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none"
+          />
+        </div>
+
+        <!-- Optional Photo / File Attachment -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 cursor-pointer transition">
+              <span>📎 Attach Photo / File</span>
+              <input
+                type="file"
+                id="quick-add-attachment"
+                accept="image/*,.pdf,.txt,.csv,.md"
+                class="hidden"
+              />
+            </label>
+            <button
+              id="quick-add-clear-attachment"
+              type="button"
+              class="hidden text-[10px] font-bold text-rose-400 hover:text-rose-300 cursor-pointer"
+            >
+              Remove file
+            </button>
+          </div>
+          <div id="quick-add-attachment-preview" class="mt-2 hidden items-center gap-2 text-[11px] text-slate-300">
+            <!-- Populated dynamically -->
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-[10px] text-slate-400">Enter to save · Shift+Enter for new line</span>
+          <span class="text-[10px] text-slate-400">Timestamp added automatically · Enter to save</span>
           <div class="flex items-center gap-2">
             <button
               type="button"
@@ -694,6 +798,51 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ZOOMED DAY DETAIL MODAL (FULL DAILY VIEW WITHOUT CELL TRUNCATION)      -->
+  <!-- ======================================================================= -->
+  <div
+    id="day-zoom-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="day-zoom-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 overflow-y-auto"
+  >
+    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-4 sm:p-6 space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-800 sticky top-0 bg-slate-900 z-10">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+            Zoomed Day View
+          </span>
+          <h3 id="day-zoom-title" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+            Friday, November 27, 2026
+          </h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="day-zoom-quick-add"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 text-xs font-extrabold transition cursor-pointer"
+          >
+            + Quick Add
+          </button>
+          <button
+            id="day-zoom-close"
+            type="button"
+            aria-label="Close Day View"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="day-zoom-body" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
     </div>
   </div>
 
@@ -757,7 +906,6 @@
      * ============================================================================
      */
     const HOLIDAYS_DATA = {
-      // --- Nov & Dec 2026 ---
       "2026-11-11": [{ country: "US", name: "Veterans Day" }],
       "2026-11-24": [{ country: "MM", name: "Full Moon Day of Tazaungmone" }],
       "2026-11-26": [{ country: "US", name: "Thanksgiving Day" }],
@@ -771,7 +919,6 @@
       ],
       "2026-12-31": [{ country: "TH", name: "New Year's Eve" }],
 
-      // --- 2027 ---
       "2027-01-01": [
         { country: "MM", name: "New Year's Day" },
         { country: "TH", name: "New Year's Day" },
@@ -856,7 +1003,6 @@
         { country: "US", name: "New Year's Day 2028 Observed" }
       ],
 
-      // --- 2028 ---
       "2028-01-01": [
         { country: "MM", name: "New Year's Day" },
         { country: "TH", name: "New Year's Day" },
@@ -1321,7 +1467,7 @@
 
     /**
      * ============================================================================
-     * 8. STYLING MAPS & LOCALSTORAGE PERSISTENCE
+     * 8. STYLING MAPS, TIMESTAMPS, MAPS LINKS & PERSISTENCE
      * ============================================================================
      */
     const COUNTRY_STYLES = {
@@ -1381,6 +1527,87 @@
       return "plan";
     }
 
+    function formatShortStamp(isoOrNow) {
+      const dt = isoOrNow ? new Date(isoOrNow) : new Date();
+      if (Number.isNaN(dt.getTime())) return "";
+      const m = dt.getMonth() + 1;
+      const d = dt.getDate();
+      const y = dt.getFullYear();
+      const hh = String(dt.getHours()).padStart(2, "0");
+      const min = String(dt.getMinutes()).padStart(2, "0");
+      return `${m}/${d}/${y} ${hh}:${min}`;
+    }
+
+    function getJournalStampParts(entry) {
+      const norm = normalizeJournalStatus(entry.status);
+      const createdVal = entry.createdAt ? formatShortStamp(entry.createdAt) : "";
+      const completedVal = entry.happenedAt ? formatShortStamp(entry.happenedAt) : "";
+
+      if (norm === "happened") {
+        const compStamp = completedVal || createdVal;
+        const createdLine =
+          createdVal && completedVal && createdVal !== completedVal
+            ? `Created At: ${createdVal}`
+            : "";
+        const completedLine = compStamp ? `Completed at:${compStamp}` : "";
+        const segments = [createdLine, completedLine].filter(Boolean);
+        return {
+          createdLine,
+          completedLine,
+          short: segments.join(" · "),
+          full: segments.join(" · ")
+        };
+      }
+
+      const createdLine = createdVal ? `Created At: ${createdVal}` : "";
+      return {
+        createdLine,
+        completedLine: "",
+        short: createdLine,
+        full: createdLine
+      };
+    }
+
+    function buildMapMeta(rawLocation) {
+      const trimmed = (rawLocation || "").trim();
+      if (!trimmed) return null;
+      const isUrl = /^https?:\/\//i.test(trimmed);
+      const url = isUrl
+        ? trimmed
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+      let label = trimmed;
+      if (isUrl) {
+        try {
+          const u = new URL(trimmed);
+          const q = u.searchParams.get("query") || u.searchParams.get("q");
+          const placeMatch = decodeURIComponent(u.pathname).match(/\/place\/([^/]+)/);
+          label = q || (placeMatch ? placeMatch[1].replace(/\+/g, " ") : "Google Maps Link");
+        } catch {
+          label = "Google Maps Link";
+        }
+      }
+      return { label, url };
+    }
+
+    function expandDateRange(startKey, endKey) {
+      const minKey = "2026-11-01";
+      const maxKey = "2028-12-31";
+      const sKey = startKey && startKey >= minKey && startKey <= maxKey ? startKey : state.selectedDate;
+      if (!endKey || endKey <= sKey) return [sKey];
+
+      const eKey = endKey > maxKey ? maxKey : endKey;
+      const dates = [];
+      const cur = parseDateKey(sKey);
+      const end = parseDateKey(eKey);
+      let guard = 0;
+      while (cur <= end && guard < 120) {
+        dates.push(formatDateKey(cur.getFullYear(), cur.getMonth(), cur.getDate()));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return dates.length > 0 ? dates : [sKey];
+    }
+
     const STORAGE_KEY = "creatorLifeOS_2026_2028_v1";
 
     function persistState() {
@@ -1404,6 +1631,7 @@
         }
       } catch (err) {
         console.error("Failed to save state:", err);
+        showToast("Storage full — try removing a large file attachment");
       }
     }
 
@@ -1422,6 +1650,7 @@
     }
 
     function buildSeedData(todayKey) {
+      const stamp = new Date().toISOString();
       return {
         filters: {
           WORK: true,
@@ -1440,20 +1669,20 @@
         },
         tasks: {
           [todayKey]: [
-            { id: "seed-t1", calendar: "WORK", time: "10:00", title: "Hourglass Enterprise · Q4 Ad Creative Review" },
-            { id: "seed-t2", calendar: "MCU", time: "14:00", title: "MCU Research Methodology Assignment Draft" }
+            { id: "seed-t1", calendar: "WORK", time: "10:00", title: "Hourglass Enterprise · Q4 Ad Creative Review", createdAt: stamp },
+            { id: "seed-t2", calendar: "MCU", time: "14:00", title: "MCU Research Methodology Assignment Draft", createdAt: stamp }
           ],
           "2026-11-30": [
-            { id: "seed-t3", calendar: "FREELANCE", time: "16:00", title: "Freelance Client Social Media Content Grid Delivery" }
+            { id: "seed-t3", calendar: "FREELANCE", time: "16:00", title: "Freelance Client Social Media Content Grid Delivery", createdAt: stamp }
           ]
         },
         journals: {
           [todayKey]: [
-            { id: "seed-j1", text: "Completed morning workout & Hourglass client deck", status: "happened" },
-            { id: "seed-j2", text: "Prepare Dec 12.12 media buying budget sheet", status: "plan" }
+            { id: "seed-j1", text: "Completed morning workout & Hourglass client deck", status: "happened", createdAt: stamp, happenedAt: stamp },
+            { id: "seed-j2", text: "Prepare Dec 12.12 media buying budget sheet", status: "plan", createdAt: stamp }
           ],
           "2026-11-25": [
-            { id: "seed-j3", text: "Evening run at Lumpini Park", status: "cancelled" }
+            { id: "seed-j3", text: "Evening run at Lumpini Park", status: "cancelled", createdAt: stamp }
           ]
         },
         habits: {
@@ -1476,10 +1705,14 @@
       if (!rawJournals || typeof rawJournals !== "object") return cleaned;
       Object.entries(rawJournals).forEach(([dk, list]) => {
         if (Array.isArray(list)) {
-          cleaned[dk] = list.map((item) => ({
-            ...item,
-            status: normalizeJournalStatus(item.status)
-          }));
+          cleaned[dk] = list.map((item) => {
+            const norm = normalizeJournalStatus(item.status);
+            return {
+              ...item,
+              status: norm,
+              ...(norm === "happened" && !item.happenedAt && item.createdAt ? { happenedAt: item.createdAt } : {})
+            };
+          });
         }
       });
       return cleaned;
@@ -1519,6 +1752,8 @@
     }
 
     const state = loadAppState();
+    let editingJournalId = null;
+    let zoomEditingJournalId = null;
 
     /**
      * ============================================================================
@@ -1541,7 +1776,7 @@
 
     function escapeHTML(str) {
       const div = document.createElement("div");
-      div.textContent = str;
+      div.textContent = str || "";
       return div.innerHTML;
     }
 
@@ -1553,7 +1788,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.add("translate-y-20", "opacity-0");
-      }, 2400);
+      }, 2500);
     }
 
     function updateLiveClock() {
@@ -1562,7 +1797,7 @@
       const monthName = MONTH_SHORT[now.getMonth()];
       const dateNum = now.getDate();
       const yearNum = now.getFullYear();
-      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
       document.getElementById("live-clock-text").textContent = `${dayName}, ${monthName} ${dateNum}, ${yearNum} · ${timeStr}`;
     }
 
@@ -1638,6 +1873,50 @@
       });
     }
 
+    function renderMetaLine(item, journalStampOverride = null) {
+      const parts = [];
+      const stampText = journalStampOverride
+        ? journalStampOverride.full
+        : (item.createdAt ? `Created At: ${formatShortStamp(item.createdAt)}` : "");
+      if (stampText) parts.push(`<span class="opacity-75">${escapeHTML(stampText)}</span>`);
+      const mapMeta = buildMapMeta(item.location);
+      if (mapMeta) {
+        parts.push(
+          `<a href="${escapeHTML(mapMeta.url)}" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">📍 ${escapeHTML(mapMeta.label)}</a>`
+        );
+      }
+      if (item.attachment?.name) {
+        parts.push(`<span class="opacity-80">📎 ${escapeHTML(item.attachment.name)}</span>`);
+      }
+      if (parts.length === 0) return "";
+      return `<div class="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] leading-tight">${parts.join(" · ")}</div>`;
+    }
+
+    function renderAttachmentBlock(att) {
+      if (!att || !att.dataUrl) return "";
+      if (att.type && att.type.startsWith("image/")) {
+        return `
+          <div class="mt-1.5">
+            <a href="${att.dataUrl}" download="${escapeHTML(att.name || "attachment")}" title="Click to download ${escapeHTML(att.name || "file")}">
+              <img src="${att.dataUrl}" alt="${escapeHTML(att.name || "Attachment")}" class="max-h-32 rounded-lg border border-slate-700 object-cover" />
+            </a>
+            <p class="text-[10px] text-slate-400 mt-0.5">📎 ${escapeHTML(att.name || "Image")}</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="mt-1.5">
+          <a
+            href="${att.dataUrl}"
+            download="${escapeHTML(att.name || "attachment")}"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700"
+          >
+            <span>📎 ${escapeHTML(att.name || "Download file")}</span>
+          </a>
+        </div>
+      `;
+    }
+
     function renderCalendarGrid() {
       const grid = document.getElementById("calendar-grid");
       const titleEl = document.getElementById("active-month-title");
@@ -1652,7 +1931,6 @@
       prevBtn.disabled = state.timelineIndex === 0;
       nextBtn.disabled = state.timelineIndex === MONTHS_TIMELINE.length - 1;
 
-      // Monday-first calculation (Mon=0 ... Sat=5, Sun=6)
       const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const totalCells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
@@ -1662,7 +1940,7 @@
 
       for (let i = 0; i < totalCells; i++) {
         const dayNum = i - firstWeekday + 1;
-        const dayOfWeek = i % 7; // 5 = Sat, 6 = Sun
+        const dayOfWeek = i % 7;
         const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
 
         if (dayNum < 1 || dayNum > daysInMonth) {
@@ -1676,7 +1954,6 @@
         const isSelected = state.selectedDate === dateKey;
         const isToday = dateKey === liveToday;
 
-        // Gather visible layers for this day
         const dayHolidays = (HOLIDAYS_DATA[dateKey] || []).filter((h) => state.filters[h.country]);
         const buddhistInfo = state.filters.BUDDHIST ? BUDDHIST_HOLIDAYS[dateKey] : null;
         const culturalInfo = state.filters.CULTURAL ? CULTURAL_HOLIDAYS[dateKey] : null;
@@ -1689,12 +1966,17 @@
 
         const badges = [];
 
-        // 1. Custom Tasks (Work: Hourglass, University: MCU, Freelance)
         dayTasks.forEach((t) => {
           const cal = TASK_CALENDAR_STYLES[t.calendar] || TASK_CALENDAR_STYLES.WORK;
+          const stamp = t.createdAt ? `Created At: ${formatShortStamp(t.createdAt)}` : "";
+          const mapMeta = buildMapMeta(t.location);
+          const tooltipParts = [t.title];
+          if (stamp) tooltipParts.push(stamp);
+          if (mapMeta) tooltipParts.push(`📍 ${mapMeta.label}`);
+          if (t.attachment?.name) tooltipParts.push(`📎 ${t.attachment.name}`);
           badges.push(`
             <div
-              title="[${cal.name}] ${t.time ? t.time + ' - ' : ''}${escapeHTML(t.title)}"
+              title="[${cal.name}] ${escapeHTML(tooltipParts.join(" · "))}"
               class="text-[10px] sm:text-[11px] leading-tight font-semibold px-1.5 py-0.5 rounded border truncate ${cal.badge}"
             >
               <span>${cal.icon}</span> <span class="font-bold">${cal.short}:</span> ${escapeHTML(t.title)}
@@ -1702,13 +1984,18 @@
           `);
         });
 
-        // 2. Color-Coded Journal Entries
         dayJournals.forEach((j) => {
           const normStatus = normalizeJournalStatus(j.status);
           const st = JOURNAL_STATUS_STYLES[normStatus] || JOURNAL_STATUS_STYLES.plan;
+          const jStamps = getJournalStampParts(j);
+          const mapMeta = buildMapMeta(j.location);
+          const tooltipParts = [j.text];
+          if (jStamps.full) tooltipParts.push(jStamps.full);
+          if (mapMeta) tooltipParts.push(`📍 ${mapMeta.label}`);
+          if (j.attachment?.name) tooltipParts.push(`📎 ${j.attachment.name}`);
           badges.push(`
             <div
-              title="[Journal · ${st.label}] ${escapeHTML(j.text)}"
+              title="[Journal · ${st.label}] ${escapeHTML(tooltipParts.join(" · "))}"
               class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded border truncate ${st.cellClass}"
             >
               <span>${st.dot}</span> ${escapeHTML(j.text)}
@@ -1716,7 +2003,6 @@
           `);
         });
 
-        // 3. Cultural Holidays (CNY & Diwali)
         if (culturalInfo) {
           badges.push(`
             <div
@@ -1728,7 +2014,6 @@
           `);
         }
 
-        // 4. Major Buddhist Holidays
         if (buddhistInfo && buddhistInfo.major) {
           badges.push(`
             <div
@@ -1740,7 +2025,6 @@
           `);
         }
 
-        // 5. Country Holidays (MM, TH, US)
         dayHolidays.forEach((h) => {
           const cs = COUNTRY_STYLES[h.country];
           badges.push(`
@@ -1753,7 +2037,6 @@
           `);
         });
 
-        // 6. Social Media & Content Creator Hooks
         socialList.forEach((sTitle) => {
           badges.push(`
             <div
@@ -1768,7 +2051,6 @@
         const visibleBadges = badges.slice(0, 4).join("");
         const overflowCount = badges.length - 4;
 
-        // 8-Icon Mini Daily Habit Checklist Bar at bottom of cell
         const habitStripHTML = state.filters.HABITS
           ? `
             <div class="mt-auto pt-1.5 border-t border-slate-800 flex items-center justify-between gap-0.5 w-full">
@@ -1799,7 +2081,7 @@
             role="button"
             tabindex="0"
             data-date="${dateKey}"
-            title="Double-click (or click +) to write Journal, Work, MCU, or Freelance"
+            title="Double-click to add · Click 🔍 to zoom into ${dateKey}"
             class="group relative min-h-[146px] sm:min-h-[172px] p-1.5 sm:p-2 flex flex-col justify-between transition cursor-pointer select-none focus:outline-none ${
               isSelected
                 ? "bg-blue-950/35 ring-2 ring-inset ring-white z-10"
@@ -1810,12 +2092,11 @@
                 : "bg-slate-900 hover:bg-slate-800/75"
             }"
           >
-            <!-- Top Row: Date Number, Quick + Button, Weather, Wan Phra & Moon -->
             <div>
-              <div class="flex items-center justify-between gap-1 mb-1">
-                <div class="flex items-center gap-1">
+              <div class="flex items-center justify-between gap-0.5 mb-1 min-w-0">
+                <div class="flex items-center gap-0.5 min-w-0">
                   <span
-                    class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-extrabold ${
+                    class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-extrabold shrink-0 ${
                       isToday
                         ? "bg-emerald-400 text-slate-950 shadow-xs"
                         : isSelected
@@ -1827,27 +2108,30 @@
                   >
                     ${dayNum}
                   </span>
-                  ${
-                    isToday
-                      ? `<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950">Today</span>`
-                      : ""
-                  }
                   <button
                     type="button"
                     data-quick-add-date="${dateKey}"
-                    title="Quick Add Journal, Work, MCU, or Freelance on ${dateKey}"
-                    class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded-md bg-slate-800 hover:bg-white hover:text-slate-950 text-slate-300 border border-slate-700 text-xs font-extrabold flex items-center justify-center transition cursor-pointer"
+                    title="Quick Add on ${dateKey}"
+                    class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded-md bg-slate-800 hover:bg-white hover:text-slate-950 text-slate-300 border border-slate-700 text-xs font-extrabold flex items-center justify-center transition cursor-pointer shrink-0"
                   >
                     +
                   </button>
+                  <button
+                    type="button"
+                    data-zoom-date="${dateKey}"
+                    title="Zoom into ${dateKey} (Full Day View)"
+                    class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded-md bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 text-slate-300 border border-slate-700 text-[10px] font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+                  >
+                    🔍
+                  </button>
                 </div>
 
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-0.5 shrink-0">
                   ${
                     weatherInfo
                       ? `<span
                           title="${escapeHTML(weatherInfo.place)}: ${escapeHTML(weatherInfo.label)} · High ${weatherInfo.high}°C / Low ${weatherInfo.low}°C (7-day forecast)"
-                          class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-950/90 text-cyan-200 border border-cyan-700/70 whitespace-nowrap"
+                          class="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] font-bold px-1 py-0.5 rounded bg-cyan-950/90 text-cyan-200 border border-cyan-700/70 whitespace-nowrap"
                         >${weatherInfo.icon} ${weatherInfo.high}°/${weatherInfo.low}°</span>`
                       : ""
                   }
@@ -1855,7 +2139,7 @@
                     buddhistInfo
                       ? `<span
                           title="${escapeHTML(buddhistInfo.title)} — ${escapeHTML(buddhistInfo.thai)}"
-                          class="inline-flex items-center text-[11px] px-1 py-0.5 rounded bg-yellow-950/80 border border-yellow-700/70"
+                          class="inline-flex items-center text-[10px] px-1 py-0.5 rounded bg-yellow-950/80 border border-yellow-700/70"
                         >☸️</span>`
                       : ""
                   }
@@ -1863,25 +2147,23 @@
                     moonInfo
                       ? `<span
                           title="${moonInfo.phase}${moonInfo.note ? ' (' + moonInfo.note + ')' : ''}"
-                          class="inline-flex items-center text-xs px-1 py-0.5 rounded bg-slate-800 border border-slate-700"
+                          class="inline-flex items-center text-[11px] px-1 py-0.5 rounded bg-slate-800 border border-slate-700"
                         >${moonInfo.icon}</span>`
                       : ""
                   }
                 </div>
               </div>
 
-              <!-- Middle Stack: Tasks, Journals, Holidays, Social Media -->
               <div class="space-y-1 overflow-hidden">
                 ${visibleBadges}
                 ${
                   overflowCount > 0
-                    ? `<div class="text-[10px] font-bold text-slate-400 pl-1">+${overflowCount} more items</div>`
+                    ? `<button type="button" data-zoom-date="${dateKey}" class="text-[10px] font-bold text-sky-300 hover:underline pl-1 cursor-pointer">+${overflowCount} more · Zoom day</button>`
                     : ""
                 }
               </div>
             </div>
 
-            <!-- Bottom Strip: 8-Icon Mini Daily Checklist -->
             ${habitStripHTML}
           </div>
         `;
@@ -1903,7 +2185,6 @@
         todayPill.classList.add("hidden");
       }
 
-      // Moon Badge
       const moonBadge = document.getElementById("selected-moon-badge");
       const moonInfo = MOON_PHASES[dateKey];
       if (moonInfo) {
@@ -1915,7 +2196,6 @@
         moonBadge.classList.remove("inline-flex");
       }
 
-      // Weather Strip in Inspector
       const weatherBox = document.getElementById("selected-weather-box");
       const weatherInfo = state.filters.WEATHER ? weatherCache.byDate[dateKey] : null;
       if (weatherInfo) {
@@ -1928,7 +2208,7 @@
         weatherBox.classList.add("hidden");
       }
 
-      // 1. Render 8 Daily Habits in Inspector
+      // 1. 8 Daily Habits
       const dayHabits = state.habits[dateKey] || {};
       const completedCount = DAILY_HABITS.filter((h) => dayHabits[h.id]).length;
       document.getElementById("habit-progress-badge").textContent = `${completedCount} / 8 done`;
@@ -1951,7 +2231,7 @@
         `;
       }).join("");
 
-      // 2. Render Color-Coded Journal Entries
+      // 2. Color-Coded Journal Entries
       const journals = state.journals[dateKey] || [];
       const journalListEl = document.getElementById("selected-journal-list");
 
@@ -1962,23 +2242,78 @@
           .map((entry) => {
             const normStatus = normalizeJournalStatus(entry.status);
             const st = JOURNAL_STATUS_STYLES[normStatus] || JOURNAL_STATUS_STYLES.plan;
+            const jStamps = getJournalStampParts(entry);
+            const isEditing = editingJournalId === entry.id;
+
             return `
               <div class="p-2.5 rounded-xl border ${st.cardClass} space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <p class="text-xs leading-relaxed break-words">
-                    <span class="mr-1">${st.dot}</span>${escapeHTML(entry.text)}
-                  </p>
-                  <button
-                    type="button"
-                    data-del-journal="${entry.id}"
-                    class="p-1 rounded hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer shrink-0 no-underline"
-                    title="Delete journal note"
-                  >
-                    ✕
-                  </button>
-                </div>
+                ${
+                  isEditing
+                    ? `
+                      <div class="space-y-1.5 no-underline">
+                        <textarea
+                          data-edit-journal-text="${entry.id}"
+                          rows="2"
+                          maxlength="240"
+                          class="w-full px-2 py-1.5 text-xs bg-slate-900 text-white border border-slate-600 rounded-lg focus:outline-none resize-none"
+                        >${escapeHTML(entry.text)}</textarea>
+                        <input
+                          type="text"
+                          data-edit-journal-loc="${entry.id}"
+                          value="${escapeHTML(entry.location || "")}"
+                          maxlength="180"
+                          placeholder="📍 Optional place or Google Maps link..."
+                          class="w-full px-2 py-1 text-xs bg-slate-900 text-white placeholder-slate-500 border border-slate-600 rounded-lg focus:outline-none"
+                        />
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            data-cancel-edit-journal="${entry.id}"
+                            class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            data-save-edit-journal="${entry.id}"
+                            class="px-2.5 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-950 text-[10px] font-extrabold cursor-pointer"
+                          >
+                            Save Edit
+                          </button>
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="text-xs leading-relaxed break-words">
+                            <span class="mr-1">${st.dot}</span>${escapeHTML(entry.text)}
+                          </p>
+                          ${renderMetaLine(entry, jStamps)}
+                          ${renderAttachmentBlock(entry.attachment)}
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0 no-underline">
+                          <button
+                            type="button"
+                            data-edit-journal="${entry.id}"
+                            class="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white text-[11px] cursor-pointer"
+                            title="Edit journal note"
+                          >
+                            ✎
+                          </button>
+                          <button
+                            type="button"
+                            data-del-journal="${entry.id}"
+                            class="p-1 rounded hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+                            title="Remove journal note"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    `
+                }
 
-                <!-- Color Overwrite Action Strip -->
                 <div class="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-white/15 text-[10px] font-bold no-underline">
                   <span class="opacity-80">${st.label}</span>
                   <div class="flex items-center gap-1">
@@ -1989,7 +2324,7 @@
                             data-journal-status-id="${entry.id}"
                             data-new-status="happened"
                             class="px-2 py-0.5 rounded bg-black text-white border border-white/40 hover:bg-neutral-900 transition cursor-pointer"
-                            title="Overwrite with Made It (White text on Black)"
+                            title="Overwrite with Made It & record Completed at timestamp"
                           >
                             ⚫ Made It
                           </button>`
@@ -2029,7 +2364,7 @@
           .join("");
       }
 
-      // 3. Render Multi-Calendar Tasks
+      // 3. Multi-Calendar Tasks
       const tasks = state.tasks[dateKey] || [];
       document.getElementById("tasks-count-badge").textContent = `${tasks.length} ${tasks.length === 1 ? "item" : "items"}`;
       const tasksListEl = document.getElementById("selected-tasks-list");
@@ -2043,7 +2378,7 @@
             const cal = TASK_CALENDAR_STYLES[t.calendar] || TASK_CALENDAR_STYLES.WORK;
             const isHidden = !state.filters[t.calendar];
             return `
-              <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${cal.badge} ${isHidden ? "opacity-55" : ""}">
+              <div class="flex items-start justify-between gap-2 p-2 rounded-xl border ${cal.badge} ${isHidden ? "opacity-55" : ""}">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cal.pill}">
@@ -2052,7 +2387,9 @@
                     ${t.time ? `<span class="text-[10px] font-bold opacity-80">${t.time}</span>` : ""}
                     ${isHidden ? `<span class="text-[9px] uppercase font-bold opacity-70">(Hidden)</span>` : ""}
                   </div>
-                  <p class="text-xs font-semibold mt-1 truncate">${escapeHTML(t.title)}</p>
+                  <p class="text-xs font-semibold mt-1 break-words">${escapeHTML(t.title)}</p>
+                  ${renderMetaLine(t)}
+                  ${renderAttachmentBlock(t.attachment)}
                 </div>
                 <button
                   type="button"
@@ -2068,7 +2405,7 @@
           .join("");
       }
 
-      // 4. Render Holidays, Wan Phra, Cultural & Social Media Days
+      // 4. Observances
       const obsEl = document.getElementById("selected-observances-list");
       const obsItems = [];
 
@@ -2225,16 +2562,20 @@
       renderCalendarGrid();
       renderDayInspector();
       renderMonthSummary();
+      if (!document.getElementById("day-zoom-modal").classList.contains("hidden")) {
+        renderDayZoomModal(state.selectedDate);
+      }
     }
 
     /**
      * ============================================================================
-     * 11. DOUBLE-CLICK CELL QUICK-ADD MODAL LOGIC
+     * 11. DOUBLE-CLICK QUICK-ADD MODAL (STAMP, MAPS, ATTACHMENT, DATE RANGE)
      * ============================================================================
      */
     const quickAddState = {
       dateKey: null,
-      type: "JOURNAL" // "JOURNAL" | "WORK" | "MCU" | "FREELANCE"
+      type: "JOURNAL",
+      attachment: null
     };
 
     const QUICK_TYPE_ACTIVE_STYLES = {
@@ -2244,6 +2585,96 @@
       FREELANCE: ["bg-teal-600", "border-teal-400", "text-white"]
     };
     const QUICK_TYPE_INACTIVE_STYLES = ["bg-slate-950", "border-slate-800", "text-slate-300", "hover:bg-slate-800"];
+
+    function renderQuickAddAttachmentPreview() {
+      const previewEl = document.getElementById("quick-add-attachment-preview");
+      const clearBtn = document.getElementById("quick-add-clear-attachment");
+      const att = quickAddState.attachment;
+
+      if (!att) {
+        previewEl.classList.add("hidden");
+        previewEl.classList.remove("flex");
+        previewEl.innerHTML = "";
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      previewEl.classList.remove("hidden");
+      previewEl.classList.add("flex");
+
+      if (att.type && att.type.startsWith("image/")) {
+        previewEl.innerHTML = `
+          <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-700 shrink-0" />
+          <span class="truncate font-semibold">${escapeHTML(att.name)}</span>
+        `;
+      } else {
+        previewEl.innerHTML = `
+          <span class="text-base">📄</span>
+          <span class="truncate font-semibold">${escapeHTML(att.name)}</span>
+        `;
+      }
+    }
+
+    async function processAttachmentFile(file) {
+      if (!file) return null;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("File too large (max 5 MB)");
+        return null;
+      }
+
+      if (file.type.startsWith("image/")) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 900;
+              let { width, height } = img;
+              if (width > maxSide || height > maxSide) {
+                if (width > height) {
+                  height = Math.round((height * maxSide) / width);
+                  width = maxSide;
+                } else {
+                  width = Math.round((width * maxSide) / height);
+                  height = maxSide;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, width, height);
+              const compressed = canvas.toDataURL("image/jpeg", 0.72);
+              resolve({
+                name: file.name,
+                type: "image/jpeg",
+                dataUrl: compressed
+              });
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (file.size > 350 * 1024) {
+        showToast("Non-image files must be under 350 KB for browser sync");
+        return null;
+      }
+
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          resolve({
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            dataUrl: ev.target.result
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     function setQuickAddType(type) {
       quickAddState.type = type;
@@ -2280,19 +2711,26 @@
           type === "WORK"
             ? "e.g., Hourglass client creative review..."
             : type === "MCU"
-            ? "e.g., MCU assignment submission, class lecture..."
+            ? "e.g., MCU meditation, assignment submission..."
             : "e.g., Freelance client content delivery...";
         inputEl.maxLength = 80;
       }
     }
 
     function openQuickAddModal(dateKey) {
-      quickAddState.dateKey = dateKey;
-      selectDate(dateKey);
+      const targetKey = dateKey || state.selectedDate;
+      quickAddState.dateKey = targetKey;
+      quickAddState.attachment = null;
+      selectDate(targetKey);
 
-      document.getElementById("quick-add-date-label").textContent = formatHumanDate(dateKey);
+      document.getElementById("quick-add-date-label").textContent = formatHumanDate(targetKey);
       document.getElementById("quick-add-input").value = "";
       document.getElementById("quick-add-time").value = "";
+      document.getElementById("quick-add-start-date").value = targetKey;
+      document.getElementById("quick-add-end-date").value = "";
+      document.getElementById("quick-add-map").value = "";
+      document.getElementById("quick-add-attachment").value = "";
+      renderQuickAddAttachmentPreview();
       setQuickAddType(quickAddState.type);
 
       const modal = document.getElementById("quick-add-modal");
@@ -2305,7 +2743,26 @@
     function closeQuickAddModal() {
       document.getElementById("quick-add-modal").classList.add("hidden");
       quickAddState.dateKey = null;
+      quickAddState.attachment = null;
+      renderQuickAddAttachmentPreview();
     }
+
+    document.getElementById("quick-add-attachment").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const processed = await processAttachmentFile(file);
+      if (processed) {
+        quickAddState.attachment = processed;
+        renderQuickAddAttachmentPreview();
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("quick-add-clear-attachment").addEventListener("click", () => {
+      quickAddState.attachment = null;
+      document.getElementById("quick-add-attachment").value = "";
+      renderQuickAddAttachmentPreview();
+    });
 
     document.querySelectorAll("[data-quick-type]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2317,12 +2774,10 @@
     document.getElementById("quick-add-close").addEventListener("click", closeQuickAddModal);
     document.getElementById("quick-add-cancel").addEventListener("click", closeQuickAddModal);
 
-    // Close when clicking dark backdrop
     document.getElementById("quick-add-modal").addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeQuickAddModal();
     });
 
-    // Submit on Enter (Shift+Enter adds newline)
     document.getElementById("quick-add-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -2332,40 +2787,420 @@
 
     document.getElementById("quick-add-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const dateKey = quickAddState.dateKey || state.selectedDate;
+      const fallbackKey = quickAddState.dateKey || state.selectedDate;
+      const startKey = document.getElementById("quick-add-start-date").value || fallbackKey;
+      const endKey = document.getElementById("quick-add-end-date").value || "";
+      const targetDates = expandDateRange(startKey, endKey);
+
       const inputEl = document.getElementById("quick-add-input");
       const text = inputEl.value.trim();
       if (!text) return;
 
+      const location = document.getElementById("quick-add-map").value.trim();
+      const createdAt = new Date().toISOString();
+      const attachment = quickAddState.attachment ? { ...quickAddState.attachment } : null;
+
       if (quickAddState.type === "JOURNAL") {
-        const statusVal = document.getElementById("quick-add-journal-status").value;
-        if (!state.journals[dateKey]) state.journals[dateKey] = [];
-        state.journals[dateKey].push({
-          id: "j-" + Date.now().toString(36),
-          text,
-          status: normalizeJournalStatus(statusVal)
+        const statusVal = normalizeJournalStatus(document.getElementById("quick-add-journal-status").value);
+        targetDates.forEach((dk, idx) => {
+          if (!state.journals[dk]) state.journals[dk] = [];
+          state.journals[dk].push({
+            id: "j-" + Date.now().toString(36) + "-" + idx,
+            text,
+            status: statusVal,
+            createdAt,
+            ...(statusVal === "happened" ? { happenedAt: createdAt } : {}),
+            ...(location ? { location } : {}),
+            ...(attachment ? { attachment } : {})
+          });
         });
         state.filters.JOURNAL = true;
+        state.selectedDate = targetDates[0];
+        state.timelineIndex = findTimelineIndexForDate(targetDates[0]);
         persistState();
         renderAll();
         closeQuickAddModal();
-        showToast("Journal note saved");
+        showToast(
+          targetDates.length > 1
+            ? `Saved journal across ${targetDates.length} days`
+            : "Journal note saved"
+        );
       } else {
         const calKey = quickAddState.type;
         const timeVal = document.getElementById("quick-add-time").value || "";
-        if (!state.tasks[dateKey]) state.tasks[dateKey] = [];
-        state.tasks[dateKey].push({
-          id: "t-" + Date.now().toString(36),
-          calendar: calKey,
-          time: timeVal,
-          title: text
+        targetDates.forEach((dk, idx) => {
+          if (!state.tasks[dk]) state.tasks[dk] = [];
+          state.tasks[dk].push({
+            id: "t-" + Date.now().toString(36) + "-" + idx,
+            calendar: calKey,
+            time: timeVal,
+            title: text,
+            createdAt,
+            ...(location ? { location } : {}),
+            ...(attachment ? { attachment } : {})
+          });
         });
         state.filters[calKey] = true;
+        state.selectedDate = targetDates[0];
+        state.timelineIndex = findTimelineIndexForDate(targetDates[0]);
         persistState();
         renderAll();
         closeQuickAddModal();
-        showToast(`Added to ${TASK_CALENDAR_STYLES[calKey].short}`);
+        showToast(
+          targetDates.length > 1
+            ? `Added to ${TASK_CALENDAR_STYLES[calKey].short} (${targetDates.length} days)`
+            : `Added to ${TASK_CALENDAR_STYLES[calKey].short}`
+        );
       }
+    });
+
+    /**
+     * ============================================================================
+     * 11B. ZOOMED DAY DETAIL MODAL (FULL UNTRUNCATED DAILY VIEW + CONTROLS)
+     * ============================================================================
+     */
+    function renderZoomStampBlock(jStamps, isLongNote) {
+      if (!jStamps.createdLine && !jStamps.completedLine) return "";
+      if (isLongNote && jStamps.createdLine && jStamps.completedLine) {
+        return `
+          <div class="text-[10px] font-bold opacity-80 shrink-0 text-right leading-snug whitespace-nowrap no-underline flex flex-col items-end gap-0.5">
+            <span>${escapeHTML(jStamps.createdLine)}</span>
+            <span>${escapeHTML(jStamps.completedLine)}</span>
+          </div>
+        `;
+      }
+      return `
+        <span class="text-[10px] font-bold opacity-80 shrink-0 text-right whitespace-nowrap no-underline">${escapeHTML(jStamps.full)}</span>
+      `;
+    }
+
+    function renderDayZoomModal(dateKey) {
+      document.getElementById("day-zoom-title").textContent = formatHumanDate(dateKey);
+      const bodyEl = document.getElementById("day-zoom-body");
+
+      const tasks = state.tasks[dateKey] || [];
+      const journals = state.journals[dateKey] || [];
+      const dayHabits = state.habits[dateKey] || {};
+      const doneHabits = DAILY_HABITS.filter((h) => dayHabits[h.id]);
+      const moonInfo = MOON_PHASES[dateKey];
+      const weatherInfo = weatherCache.byDate[dateKey];
+      const cultural = CULTURAL_HOLIDAYS[dateKey];
+      const buddhist = BUDDHIST_HOLIDAYS[dateKey];
+      const holidays = HOLIDAYS_DATA[dateKey] || [];
+      const social = getSocialMediaEvents(dateKey);
+
+      const metaBadges = [];
+      if (weatherInfo) {
+        metaBadges.push(`<span class="px-2.5 py-1 rounded-lg bg-cyan-950/80 text-cyan-200 border border-cyan-700/70 text-xs font-bold">${weatherInfo.icon} ${weatherInfo.label} · ${weatherInfo.high}° / ${weatherInfo.low}°</span>`);
+      }
+      if (moonInfo) {
+        metaBadges.push(`<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-100 border border-slate-700 text-xs font-bold">${moonInfo.icon} ${moonInfo.phase}</span>`);
+      }
+      metaBadges.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-950/80 text-emerald-200 border border-emerald-700/70 text-xs font-bold">✅ Habits: ${doneHabits.length} / 8</span>`);
+
+      const tasksHTML = tasks.length
+        ? tasks.map((t) => {
+            const cal = TASK_CALENDAR_STYLES[t.calendar] || TASK_CALENDAR_STYLES.WORK;
+            return `
+              <div class="p-3 rounded-xl border ${cal.badge} space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${cal.pill}">${cal.icon} ${cal.name}</span>
+                  ${t.time ? `<span class="text-xs font-bold opacity-85">${t.time}</span>` : ""}
+                </div>
+                <p class="text-sm font-bold break-words pt-0.5">${escapeHTML(t.title)}</p>
+                ${renderMetaLine(t)}
+                ${renderAttachmentBlock(t.attachment)}
+              </div>
+            `;
+          }).join("")
+        : `<p class="text-xs text-slate-500 italic">No Work, MCU, or Freelance items on this day.</p>`;
+
+      const journalsHTML = journals.length
+        ? journals.map((j) => {
+            const normStatus = normalizeJournalStatus(j.status);
+            const st = JOURNAL_STATUS_STYLES[normStatus] || JOURNAL_STATUS_STYLES.plan;
+            const jStamps = getJournalStampParts(j);
+            const mapMeta = buildMapMeta(j.location);
+            const isEditing = zoomEditingJournalId === j.id;
+            const isLongNote = (j.text || "").length >= 42 || (j.text || "").includes("\n");
+            const subParts = [];
+            if (mapMeta) {
+              subParts.push(
+                `<a href="${escapeHTML(mapMeta.url)}" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">📍 ${escapeHTML(mapMeta.label)}</a>`
+              );
+            }
+            if (j.attachment?.name) {
+              subParts.push(`<span class="opacity-80">📎 ${escapeHTML(j.attachment.name)}</span>`);
+            }
+
+            return `
+              <div class="p-3 rounded-xl border ${st.cardClass} space-y-2">
+                ${
+                  isEditing
+                    ? `
+                      <div class="space-y-1.5 no-underline">
+                        <textarea
+                          data-zoom-edit-text="${j.id}"
+                          rows="2"
+                          maxlength="240"
+                          class="w-full px-2.5 py-1.5 text-xs bg-slate-900 text-white border border-slate-600 rounded-lg focus:outline-none resize-none"
+                        >${escapeHTML(j.text)}</textarea>
+                        <input
+                          type="text"
+                          data-zoom-edit-loc="${j.id}"
+                          value="${escapeHTML(j.location || "")}"
+                          maxlength="180"
+                          placeholder="📍 Optional place or Google Maps link..."
+                          class="w-full px-2.5 py-1 text-xs bg-slate-900 text-white placeholder-slate-500 border border-slate-600 rounded-lg focus:outline-none"
+                        />
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            data-zoom-cancel-edit="${j.id}"
+                            class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            data-zoom-save-edit="${j.id}"
+                            class="px-3 py-1 rounded bg-white hover:bg-slate-200 text-slate-950 text-[11px] font-extrabold cursor-pointer"
+                          >
+                            Save Edit
+                          </button>
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="flex items-start justify-between gap-3">
+                        <p class="text-sm leading-relaxed break-words min-w-0 flex-1">
+                          <span class="mr-1.5">${st.dot}</span>${escapeHTML(j.text)}
+                        </p>
+                        <div class="flex items-start gap-2 shrink-0">
+                          ${renderZoomStampBlock(jStamps, isLongNote)}
+                          <div class="flex items-center gap-0.5 shrink-0 no-underline">
+                            <button
+                              type="button"
+                              data-zoom-edit-journal="${j.id}"
+                              class="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white text-[11px] cursor-pointer"
+                              title="Edit journal note"
+                            >
+                              ✎
+                            </button>
+                            <button
+                              type="button"
+                              data-zoom-del-journal="${j.id}"
+                              class="p-1 rounded hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+                              title="Remove journal note"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `
+                }
+
+                ${
+                  subParts.length
+                    ? `<div class="flex flex-wrap items-center gap-2 text-[10px] leading-tight">${subParts.join(" · ")}</div>`
+                    : ""
+                }
+                ${renderAttachmentBlock(j.attachment)}
+
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/15 text-[10px] font-bold no-underline">
+                  <span class="opacity-80">${st.label}</span>
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${
+                      normStatus !== "happened"
+                        ? `<button
+                            type="button"
+                            data-zoom-journal-status-id="${j.id}"
+                            data-new-status="happened"
+                            class="px-2 py-0.5 rounded bg-black text-white border border-white/40 hover:bg-neutral-900 transition cursor-pointer"
+                            title="Overwrite with Made It & record Completed at timestamp"
+                          >
+                            ⚫ Made It
+                          </button>`
+                        : ""
+                    }
+                    ${
+                      normStatus !== "cancelled"
+                        ? `<button
+                            type="button"
+                            data-zoom-journal-status-id="${j.id}"
+                            data-new-status="cancelled"
+                            class="px-2 py-0.5 rounded bg-blue-950 text-blue-200 border border-blue-500/60 hover:bg-blue-900 transition cursor-pointer"
+                            title="Overwrite future plan with strikethrough (kept visible as cancelled)"
+                          >
+                            Strike Plan
+                          </button>`
+                        : ""
+                    }
+                    ${
+                      normStatus !== "plan"
+                        ? `<button
+                            type="button"
+                            data-zoom-journal-status-id="${j.id}"
+                            data-new-status="plan"
+                            class="px-2 py-0.5 rounded bg-blue-600 text-white hover:bg-blue-500 transition cursor-pointer"
+                            title="Set as Future Blue Plan"
+                          >
+                            🔵 Future Plan
+                          </button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="text-xs text-slate-500 italic">No journal notes on this day.</p>`;
+
+      const obsHTML = [];
+      if (cultural) obsHTML.push(`<div class="p-2.5 rounded-xl bg-red-950/75 border border-red-700/70 text-red-200 text-xs font-bold">${cultural.icon} ${escapeHTML(cultural.name)}</div>`);
+      if (buddhist) obsHTML.push(`<div class="p-2.5 rounded-xl bg-yellow-950/75 border border-yellow-700/70 text-yellow-200 text-xs font-bold">☸️ ${escapeHTML(buddhist.title)} — ${escapeHTML(buddhist.thai)}</div>`);
+      holidays.forEach((h) => {
+        const cs = COUNTRY_STYLES[h.country];
+        obsHTML.push(`<div class="p-2.5 rounded-xl border ${cs.badgeBg} text-xs font-semibold"><span class="font-bold">${h.country}</span> · ${escapeHTML(h.name)}</div>`);
+      });
+      social.forEach((s) => {
+        obsHTML.push(`<div class="p-2.5 rounded-xl bg-pink-950/75 border border-pink-700/70 text-pink-200 text-xs font-semibold">📱 ${escapeHTML(s)}</div>`);
+      });
+
+      bodyEl.innerHTML = `
+        <div class="flex flex-wrap gap-2">${metaBadges.join("")}</div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Work · University · Freelance (${tasks.length})</h4>
+          <div class="space-y-2">${tasksHTML}</div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Journal Notes (${journals.length})</h4>
+          <div id="zoom-journal-list" class="space-y-2">${journalsHTML}</div>
+        </div>
+
+        ${
+          obsHTML.length
+            ? `<div class="space-y-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Holidays, Wan Phra &amp; Social Media</h4><div class="space-y-1.5">${obsHTML.join("")}</div></div>`
+            : ""
+        }
+      `;
+    }
+
+    document.getElementById("day-zoom-body").addEventListener("click", (e) => {
+      const dateKey = state.selectedDate;
+
+      const editBtn = e.target.closest("[data-zoom-edit-journal]");
+      if (editBtn) {
+        zoomEditingJournalId = editBtn.dataset.zoomEditJournal;
+        renderDayZoomModal(dateKey);
+        const ta = document.querySelector(`[data-zoom-edit-text="${zoomEditingJournalId}"]`);
+        if (ta) ta.focus();
+        return;
+      }
+
+      const cancelBtn = e.target.closest("[data-zoom-cancel-edit]");
+      if (cancelBtn) {
+        zoomEditingJournalId = null;
+        renderDayZoomModal(dateKey);
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-zoom-save-edit]");
+      if (saveBtn) {
+        const id = saveBtn.dataset.zoomSaveEdit;
+        const ta = document.querySelector(`[data-zoom-edit-text="${id}"]`);
+        const locInput = document.querySelector(`[data-zoom-edit-loc="${id}"]`);
+        const nextText = ta ? ta.value.trim() : "";
+        if (!nextText) {
+          showToast("Journal note cannot be empty");
+          return;
+        }
+        const nextLoc = locInput ? locInput.value.trim() : "";
+        const list = state.journals[dateKey] || [];
+        const target = list.find((item) => item.id === id);
+        if (target) {
+          target.text = nextText;
+          if (nextLoc) {
+            target.location = nextLoc;
+          } else {
+            delete target.location;
+          }
+          zoomEditingJournalId = null;
+          persistState();
+          renderAll();
+          showToast("Journal note updated");
+        }
+        return;
+      }
+
+      const statusBtn = e.target.closest("[data-zoom-journal-status-id]");
+      if (statusBtn) {
+        const id = statusBtn.dataset.zoomJournalStatusId;
+        const newStatus = normalizeJournalStatus(statusBtn.dataset.newStatus);
+        const list = state.journals[dateKey] || [];
+        const target = list.find((item) => item.id === id);
+        if (target) {
+          const prevStatus = normalizeJournalStatus(target.status);
+          if (!target.createdAt) {
+            target.createdAt = new Date().toISOString();
+          }
+          target.status = newStatus;
+          if (newStatus === "happened" && prevStatus !== "happened") {
+            target.happenedAt = new Date().toISOString();
+          } else if (newStatus !== "happened") {
+            delete target.happenedAt;
+          }
+          persistState();
+          renderAll();
+          const label = JOURNAL_STATUS_STYLES[newStatus]?.label || newStatus;
+          showToast(`Journal updated → ${label}`);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-zoom-del-journal]");
+      if (delBtn) {
+        const id = delBtn.dataset.zoomDelJournal;
+        if (zoomEditingJournalId === id) zoomEditingJournalId = null;
+        if (editingJournalId === id) editingJournalId = null;
+        state.journals[dateKey] = (state.journals[dateKey] || []).filter(
+          (item) => item.id !== id
+        );
+        persistState();
+        renderAll();
+        showToast("Journal entry removed");
+      }
+    });
+
+    function openDayZoomModal(dateKey) {
+      const targetKey = dateKey || state.selectedDate;
+      zoomEditingJournalId = null;
+      selectDate(targetKey);
+      renderDayZoomModal(targetKey);
+      document.getElementById("day-zoom-modal").classList.remove("hidden");
+    }
+
+    function closeDayZoomModal() {
+      zoomEditingJournalId = null;
+      document.getElementById("day-zoom-modal").classList.add("hidden");
+    }
+
+    document.getElementById("btn-zoom-selected-day").addEventListener("click", () => {
+      openDayZoomModal(state.selectedDate);
+    });
+
+    document.getElementById("day-zoom-close").addEventListener("click", closeDayZoomModal);
+    document.getElementById("day-zoom-modal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeDayZoomModal();
+    });
+
+    document.getElementById("day-zoom-quick-add").addEventListener("click", () => {
+      const targetKey = state.selectedDate;
+      closeDayZoomModal();
+      openQuickAddModal(targetKey);
     });
 
     /**
@@ -2375,6 +3210,8 @@
      */
     function setTimelineIndex(idx) {
       if (idx < 0 || idx >= MONTHS_TIMELINE.length) return;
+      editingJournalId = null;
+      zoomEditingJournalId = null;
       state.timelineIndex = idx;
       const { year, month } = MONTHS_TIMELINE[idx];
       const [selY, selM] = state.selectedDate.split("-").map(Number);
@@ -2385,6 +3222,10 @@
     }
 
     function selectDate(dateKey) {
+      if (state.selectedDate !== dateKey) {
+        editingJournalId = null;
+        zoomEditingJournalId = null;
+      }
       state.selectedDate = dateKey;
       state.timelineIndex = findTimelineIndexForDate(dateKey);
       renderAll();
@@ -2402,7 +3243,6 @@
       }
     }
 
-    // Navigation & Live Today Jump
     document.getElementById("prev-month").addEventListener("click", () => setTimelineIndex(state.timelineIndex - 1));
     document.getElementById("next-month").addEventListener("click", () => setTimelineIndex(state.timelineIndex + 1));
     document.getElementById("month-year-select").addEventListener("change", (e) => setTimelineIndex(Number(e.target.value)));
@@ -2417,14 +3257,12 @@
       showToast(`Jumped to Today (${formatHumanDate(today)})`);
     });
 
-    // Collapsible Layer Bar
     document.getElementById("toggle-layer-bar").addEventListener("click", (e) => {
       const bar = document.getElementById("layer-switches-bar");
       const hidden = bar.classList.toggle("hidden");
       e.currentTarget.textContent = hidden ? "Layers ▸" : "Layers ▾";
     });
 
-    // Client Screen-Record Presets
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const preset = btn.dataset.preset;
@@ -2443,7 +3281,6 @@
       });
     });
 
-    // Individual Layer Filter Checkboxes
     Object.keys(state.filters).forEach((key) => {
       const el = document.getElementById(`filter-${key}`);
       if (!el) return;
@@ -2454,12 +3291,10 @@
       });
     });
 
-    // Calendar Grid Click & Double-Click Handler (Tracks consecutive clicks on same date so DOM re-render never drops 2nd click)
     let lastCellClickDate = null;
     let lastCellClickTime = 0;
 
     document.getElementById("calendar-grid").addEventListener("click", (e) => {
-      // 1. Mini habit icon click
       const habitBtn = e.target.closest("[data-habit-id]");
       if (habitBtn) {
         e.stopPropagation();
@@ -2467,7 +3302,6 @@
         return;
       }
 
-      // 2. Quick "+" button inside cell header
       const quickBtn = e.target.closest("[data-quick-add-date]");
       if (quickBtn) {
         e.stopPropagation();
@@ -2475,7 +3309,13 @@
         return;
       }
 
-      // 3. Date cell single-click vs double-click
+      const zoomBtn = e.target.closest("[data-zoom-date]");
+      if (zoomBtn) {
+        e.stopPropagation();
+        openDayZoomModal(zoomBtn.dataset.zoomDate);
+        return;
+      }
+
       const cell = e.target.closest("[data-date]");
       if (!cell) return;
 
@@ -2493,37 +3333,86 @@
       }
     });
 
-    // Inspector Habit Toggle Buttons
     document.getElementById("inspector-habits-grid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-inspector-habit]");
       if (!btn) return;
       toggleHabit(state.selectedDate, btn.dataset.inspectorHabit);
     });
 
-    // Add Journal Entry (Sidebar)
     document.getElementById("journal-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const textEl = document.getElementById("journal-text");
+      const locEl = document.getElementById("journal-location");
       const statusEl = document.getElementById("journal-status");
       const text = textEl.value.trim();
       if (!text) return;
 
+      const location = locEl.value.trim();
+      const status = normalizeJournalStatus(statusEl.value);
+      const stamp = new Date().toISOString();
       const dateKey = state.selectedDate;
       if (!state.journals[dateKey]) state.journals[dateKey] = [];
       state.journals[dateKey].push({
         id: "j-" + Date.now().toString(36),
         text,
-        status: normalizeJournalStatus(statusEl.value)
+        status,
+        createdAt: stamp,
+        ...(status === "happened" ? { happenedAt: stamp } : {}),
+        ...(location ? { location } : {})
       });
 
       textEl.value = "";
+      locEl.value = "";
       persistState();
       renderAll();
       showToast("Journal note saved");
     });
 
-    // Overwrite Journal Status or Delete
     document.getElementById("selected-journal-list").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-journal]");
+      if (editBtn) {
+        editingJournalId = editBtn.dataset.editJournal;
+        renderDayInspector();
+        const ta = document.querySelector(`[data-edit-journal-text="${editingJournalId}"]`);
+        if (ta) ta.focus();
+        return;
+      }
+
+      const cancelEditBtn = e.target.closest("[data-cancel-edit-journal]");
+      if (cancelEditBtn) {
+        editingJournalId = null;
+        renderDayInspector();
+        return;
+      }
+
+      const saveEditBtn = e.target.closest("[data-save-edit-journal]");
+      if (saveEditBtn) {
+        const id = saveEditBtn.dataset.saveEditJournal;
+        const ta = document.querySelector(`[data-edit-journal-text="${id}"]`);
+        const locInput = document.querySelector(`[data-edit-journal-loc="${id}"]`);
+        const nextText = ta ? ta.value.trim() : "";
+        if (!nextText) {
+          showToast("Journal note cannot be empty");
+          return;
+        }
+        const nextLoc = locInput ? locInput.value.trim() : "";
+        const list = state.journals[state.selectedDate] || [];
+        const target = list.find((item) => item.id === id);
+        if (target) {
+          target.text = nextText;
+          if (nextLoc) {
+            target.location = nextLoc;
+          } else {
+            delete target.location;
+          }
+          editingJournalId = null;
+          persistState();
+          renderAll();
+          showToast("Journal note updated");
+        }
+        return;
+      }
+
       const statusBtn = e.target.closest("[data-journal-status-id]");
       if (statusBtn) {
         const id = statusBtn.dataset.journalStatusId;
@@ -2531,7 +3420,16 @@
         const list = state.journals[state.selectedDate] || [];
         const target = list.find((item) => item.id === id);
         if (target) {
+          const prevStatus = normalizeJournalStatus(target.status);
+          if (!target.createdAt) {
+            target.createdAt = new Date().toISOString();
+          }
           target.status = newStatus;
+          if (newStatus === "happened" && prevStatus !== "happened") {
+            target.happenedAt = new Date().toISOString();
+          } else if (newStatus !== "happened") {
+            delete target.happenedAt;
+          }
           persistState();
           renderAll();
           const label = JOURNAL_STATUS_STYLES[newStatus]?.label || newStatus;
@@ -2543,6 +3441,8 @@
       const delBtn = e.target.closest("[data-del-journal]");
       if (delBtn) {
         const id = delBtn.dataset.delJournal;
+        if (editingJournalId === id) editingJournalId = null;
+        if (zoomEditingJournalId === id) zoomEditingJournalId = null;
         state.journals[state.selectedDate] = (state.journals[state.selectedDate] || []).filter(
           (item) => item.id !== id
         );
@@ -2552,33 +3452,36 @@
       }
     });
 
-    // Add Multi-Calendar Task (Sidebar)
     document.getElementById("task-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const calEl = document.getElementById("task-calendar");
       const timeEl = document.getElementById("task-time");
+      const locEl = document.getElementById("task-location");
       const titleEl = document.getElementById("task-title");
 
       const title = titleEl.value.trim();
       if (!title) return;
 
+      const location = locEl.value.trim();
       const dateKey = state.selectedDate;
       if (!state.tasks[dateKey]) state.tasks[dateKey] = [];
       state.tasks[dateKey].push({
         id: "t-" + Date.now().toString(36),
         calendar: calEl.value,
         time: timeEl.value || "",
-        title
+        title,
+        createdAt: new Date().toISOString(),
+        ...(location ? { location } : {})
       });
 
       titleEl.value = "";
       timeEl.value = "";
+      locEl.value = "";
       persistState();
       renderAll();
       showToast(`Added to ${TASK_CALENDAR_STYLES[calEl.value].short}`);
     });
 
-    // Delete Multi-Calendar Task
     document.getElementById("selected-tasks-list").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-task]");
       if (!delBtn) return;
@@ -2591,13 +3494,11 @@
       showToast("Task deleted");
     });
 
-    // Summary Jump Click
     document.getElementById("month-summary-list").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-jump-date]");
       if (btn) selectDate(btn.dataset.jumpDate);
     });
 
-    // Export JSON Backup
     document.getElementById("btn-export-json").addEventListener("click", () => {
       const blob = new Blob(
         [
@@ -2624,7 +3525,6 @@
       showToast("Backup exported as JSON");
     });
 
-    // Import JSON Backup
     document.getElementById("input-import-json").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -2647,10 +3547,15 @@
       e.target.value = "";
     });
 
-    // Keyboard Escape for Modal & Left/Right Month Navigation
     document.addEventListener("keydown", (e) => {
-      const modal = document.getElementById("quick-add-modal");
-      if (!modal.classList.contains("hidden")) {
+      const zoomModal = document.getElementById("day-zoom-modal");
+      if (!zoomModal.classList.contains("hidden")) {
+        if (e.key === "Escape") closeDayZoomModal();
+        return;
+      }
+
+      const quickModal = document.getElementById("quick-add-modal");
+      if (!quickModal.classList.contains("hidden")) {
         if (e.key === "Escape") closeQuickAddModal();
         return;
       }
@@ -2661,7 +3566,6 @@
       if (e.key === "ArrowRight") setTimelineIndex(state.timelineIndex + 1);
     });
 
-    // Initialize Application
     populateMonthYearDropdown();
     updateLiveClock();
     setInterval(updateLiveClock, 15000);
@@ -2762,7 +3666,7 @@
         if (cloudData && typeof state !== "undefined") {
           if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
           if (cloudData.tasks) state.tasks = cloudData.tasks;
-          if (cloudData.journals) state.journals = cloudData.journals;
+          if (cloudData.journals) state.journals = sanitizeJournalsMap(cloudData.journals);
           if (cloudData.habits) state.habits = cloudData.habits;
 
           localStorage.setItem(
