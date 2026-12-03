@@ -213,7 +213,7 @@
           <input type="checkbox" id="filter-WORK" checked class="peer sr-only" />
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition
             border-blue-700/60 bg-blue-950/60 text-blue-200 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-500">
-            💼 Work (Hourglass)
+            ⏳ Work (Hourglass)
           </span>
         </label>
 
@@ -521,7 +521,7 @@
                   aria-label="Target Calendar"
                   class="px-2 py-1.5 text-xs font-semibold bg-slate-900 text-white border border-slate-700 rounded-lg focus:outline-none cursor-pointer"
                 >
-                  <option value="WORK">💼 Work (Hourglass Ent.)</option>
+                  <option value="WORK">⏳ Work (Hourglass Ent.)</option>
                   <option value="MCU">🎓 University (MCU)</option>
                   <option value="FREELANCE">🚀 Freelance</option>
                 </select>
@@ -639,7 +639,7 @@
             data-quick-type="WORK"
             class="px-2.5 py-2 rounded-xl border text-xs font-bold text-left transition cursor-pointer flex items-center gap-1.5"
           >
-            <span>💼</span> <span>Work (Hourglass)</span>
+            <span>⏳</span> <span>Work (Hourglass)</span>
           </button>
           <button
             type="button"
@@ -1480,7 +1480,7 @@
       WORK: {
         name: "Work · Hourglass Enterprise",
         short: "Hourglass",
-        icon: "💼",
+        icon: "⏳",
         badge: "bg-blue-950/80 text-blue-100 border-blue-700/70",
         pill: "bg-blue-600 text-white"
       },
@@ -1979,7 +1979,7 @@
               title="[${cal.name}] ${escapeHTML(tooltipParts.join(" · "))}"
               class="text-[10px] sm:text-[11px] leading-tight font-semibold px-1.5 py-0.5 rounded border truncate ${cal.badge}"
             >
-              <span>${cal.icon}</span> <span class="font-bold">${cal.short}:</span> ${escapeHTML(t.title)}
+              <span>${cal.icon}</span> ${escapeHTML(t.title)}
             </div>
           `);
         });
@@ -3458,71 +3458,69 @@
       const timeEl = document.getElementById("task-time");
       const locEl = document.getElementById("task-location");
       const titleEl = document.getElementById("task-title");
-
       const title = titleEl.value.trim();
       if (!title) return;
 
+      const calKey = calEl.value;
+      const timeVal = timeEl.value || "";
       const location = locEl.value.trim();
       const dateKey = state.selectedDate;
       if (!state.tasks[dateKey]) state.tasks[dateKey] = [];
       state.tasks[dateKey].push({
         id: "t-" + Date.now().toString(36),
-        calendar: calEl.value,
-        time: timeEl.value || "",
+        calendar: calKey,
+        time: timeVal,
         title,
         createdAt: new Date().toISOString(),
         ...(location ? { location } : {})
       });
 
+      state.filters[calKey] = true;
       titleEl.value = "";
       timeEl.value = "";
       locEl.value = "";
       persistState();
       renderAll();
-      showToast(`Added to ${TASK_CALENDAR_STYLES[calEl.value].short}`);
+      showToast(`Added to ${TASK_CALENDAR_STYLES[calKey].short}`);
     });
 
     document.getElementById("selected-tasks-list").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-task]");
       if (!delBtn) return;
       const id = delBtn.dataset.delTask;
-      state.tasks[state.selectedDate] = (state.tasks[state.selectedDate] || []).filter(
-        (t) => t.id !== id
-      );
+      const dateKey = state.selectedDate;
+      state.tasks[dateKey] = (state.tasks[dateKey] || []).filter((item) => item.id !== id);
       persistState();
       renderAll();
-      showToast("Task deleted");
+      showToast("Item deleted");
     });
 
     document.getElementById("month-summary-list").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-jump-date]");
-      if (btn) selectDate(btn.dataset.jumpDate);
+      const row = e.target.closest("[data-jump-date]");
+      if (!row) return;
+      selectDate(row.dataset.jumpDate);
     });
 
     document.getElementById("btn-export-json").addEventListener("click", () => {
-      const blob = new Blob(
-        [
-          JSON.stringify(
-            {
-              exportedAt: new Date().toISOString(),
-              filters: state.filters,
-              tasks: state.tasks,
-              journals: state.journals,
-              habits: state.habits
-            },
-            null,
-            2
-          )
-        ],
-        { type: "application/json" }
-      );
+      const payload = {
+        app: "CHRONO",
+        range: "2026-11 to 2028-12",
+        exportedAt: new Date().toISOString(),
+        data: {
+          filters: state.filters,
+          tasks: state.tasks,
+          journals: state.journals,
+          habits: state.habits
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `creator-life-calendar-2026-2028-${getLiveTodayKey()}.json`;
+      a.download = `chrono-2026-2028-backup-${getLiveTodayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Backup exported as JSON");
+      showToast("JSON backup exported");
     });
 
     document.getElementById("input-import-json").addEventListener("change", (e) => {
@@ -3531,11 +3529,12 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const imported = JSON.parse(ev.target.result);
-          if (imported.tasks) state.tasks = imported.tasks;
-          if (imported.journals) state.journals = sanitizeJournalsMap(imported.journals);
-          if (imported.habits) state.habits = imported.habits;
-          if (imported.filters) state.filters = { ...state.filters, ...imported.filters };
+          const parsed = JSON.parse(ev.target.result);
+          const src = parsed.data || parsed;
+          if (src.tasks) state.tasks = src.tasks;
+          if (src.journals) state.journals = sanitizeJournalsMap(src.journals);
+          if (src.habits) state.habits = src.habits;
+          if (src.filters) Object.assign(state.filters, src.filters);
           persistState();
           renderAll();
           showToast("Backup restored successfully");
@@ -3548,148 +3547,194 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      const zoomModal = document.getElementById("day-zoom-modal");
-      if (!zoomModal.classList.contains("hidden")) {
-        if (e.key === "Escape") closeDayZoomModal();
-        return;
+      if (e.key === "Escape") {
+        if (!document.getElementById("quick-add-modal").classList.contains("hidden")) {
+          closeQuickAddModal();
+          return;
+        }
+        if (!document.getElementById("day-zoom-modal").classList.contains("hidden")) {
+          closeDayZoomModal();
+          return;
+        }
       }
-
-      const quickModal = document.getElementById("quick-add-modal");
-      if (!quickModal.classList.contains("hidden")) {
-        if (e.key === "Escape") closeQuickAddModal();
-        return;
-      }
-
       const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowLeft") setTimelineIndex(state.timelineIndex - 1);
       if (e.key === "ArrowRight") setTimelineIndex(state.timelineIndex + 1);
     });
 
+    /**
+     * ============================================================================
+     * 13. INITIALIZATION
+     * ============================================================================
+     */
     populateMonthYearDropdown();
+    setQuickAddType("JOURNAL");
     updateLiveClock();
     setInterval(updateLiveClock, 15000);
     renderAll();
     initWeatherForecast();
+
+    window.applyCloudCalendarState = function (cloudData) {
+      if (!cloudData || typeof cloudData !== "object") return;
+      if (cloudData.tasks && typeof cloudData.tasks === "object") {
+        state.tasks = cloudData.tasks;
+      }
+      if (cloudData.journals && typeof cloudData.journals === "object") {
+        state.journals = sanitizeJournalsMap(cloudData.journals);
+      }
+      if (cloudData.habits && typeof cloudData.habits === "object") {
+        state.habits = cloudData.habits;
+      }
+      if (cloudData.filters && typeof cloudData.filters === "object") {
+        Object.assign(state.filters, cloudData.filters);
+      }
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            filters: state.filters,
+            tasks: state.tasks,
+            journals: state.journals,
+            habits: state.habits
+          })
+        );
+      } catch (err) {
+        console.error("Failed to cache cloud state locally:", err);
+      }
+      renderAll();
+    };
+
+    window.getLocalCalendarState = function () {
+      return {
+        filters: state.filters,
+        tasks: state.tasks,
+        journals: state.journals,
+        habits: state.habits
+      };
+    };
   </script>
 
-  <!-- Firebase Google Sign-In & Cloud Firestore Sync -->
+  <!-- Firebase Authentication & Cloud Firestore Sync -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
       signOut,
       onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
       setDoc
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAtYTqsFkW-KQlDqaBV7OvwStOB6IP8Nd8",
-      authDomain: "journalcalendar-11912.firebaseapp.com",
-      projectId: "journalcalendar-11912",
-      storageBucket: "journalcalendar-11912.firebasestorage.app",
-      messagingSenderId: "729503662445",
-      appId: "1:729503662445:web:e86dd974fcfba248851a64",
-      measurementId: "G-473VRWBGEZ"
+      apiKey: "PASTE_FIREBASE_API_KEY",
+      authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+      projectId: "PASTE_PROJECT_ID",
+      storageBucket: "PASTE_PROJECT_ID.appspot.com",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    let currentUser = null;
+    const isConfigured =
+      firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE_");
 
     const loginBtn = document.getElementById("google-login-btn");
     const logoutBtn = document.getElementById("google-logout-btn");
     const statusEl = document.getElementById("auth-status");
 
-    loginBtn.addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        console.error("Google sign-in error:", err);
-        if (typeof showToast === "function") showToast("Sign-in failed — check authorized domain");
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+
+    function setAuthUI(user, note) {
+      if (user) {
+        loginBtn.hidden = true;
+        logoutBtn.hidden = false;
+        const label = user.displayName || user.email || "Signed in";
+        statusEl.textContent = note ? `${label} · ${note}` : label;
+      } else {
+        loginBtn.hidden = false;
+        logoutBtn.hidden = true;
+        statusEl.textContent = note || "Local only";
       }
-    });
+    }
 
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-      if (typeof showToast === "function") showToast("Signed out (using local browser storage)");
-    });
-
-    async function pushStateToCloud(payload) {
-      if (!currentUser) return;
+    window.syncCalendarToCloud = async function (calendarData) {
+      if (!isConfigured || !db || !currentUser) return;
       try {
-        const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
+        setAuthUI(currentUser, "Saving...");
         await setDoc(
-          userDocRef,
+          doc(db, "users", currentUser.uid, "chrono", "calendar"),
           {
-            filters: payload.filters || {},
-            tasks: payload.tasks || {},
-            journals: payload.journals || {},
-            habits: payload.habits || {},
+            ...calendarData,
             updatedAt: new Date().toISOString()
           },
           { merge: true }
         );
+        setAuthUI(currentUser, "Synced");
       } catch (err) {
-        console.error("Firestore save error:", err);
+        console.error("Cloud save failed:", err);
+        setAuthUI(currentUser, "Sync error");
       }
-    }
-
-    async function pullStateFromCloud(uid) {
-      const userDocRef = doc(db, "users", uid, "calendar", "main");
-      const snap = await getDoc(userDocRef);
-      return snap.exists() ? snap.data() : null;
-    }
-
-    window.syncCalendarToCloud = (payload) => {
-      pushStateToCloud(payload);
     };
 
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        loginBtn.hidden = true;
-        logoutBtn.hidden = false;
-        statusEl.textContent = `Cloud: ${user.email}`;
+    if (!isConfigured) {
+      loginBtn.addEventListener("click", () => {
+        showToast("Add your Firebase config in index.html to enable Google Sign-In");
+      });
+    } else {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
 
-        const cloudData = await pullStateFromCloud(user.uid);
-        if (cloudData && typeof state !== "undefined") {
-          if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
-          if (cloudData.tasks) state.tasks = cloudData.tasks;
-          if (cloudData.journals) state.journals = sanitizeJournalsMap(cloudData.journals);
-          if (cloudData.habits) state.habits = cloudData.habits;
-
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              filters: state.filters,
-              tasks: state.tasks,
-              journals: state.journals,
-              habits: state.habits
-            })
-          );
-
-          if (typeof renderAll === "function") renderAll();
-          if (typeof showToast === "function") showToast("Synced with Google Cloud");
-        } else if (typeof state !== "undefined") {
-          await pushStateToCloud(state);
+      loginBtn.addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          console.error("Google sign-in failed:", err);
+          showToast("Google sign-in was cancelled or blocked");
         }
-      } else {
-        loginBtn.hidden = false;
-        logoutBtn.hidden = true;
-        statusEl.textContent = "Local only";
-      }
-    });
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+          showToast("Signed out");
+        } catch (err) {
+          console.error("Sign-out failed:", err);
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (!user) {
+          setAuthUI(null, "Local only");
+          return;
+        }
+        setAuthUI(user, "Loading...");
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid, "chrono", "calendar"));
+          if (snap.exists() && typeof window.applyCloudCalendarState === "function") {
+            window.applyCloudCalendarState(snap.data());
+            setAuthUI(user, "Synced");
+          } else if (typeof window.getLocalCalendarState === "function") {
+            await window.syncCalendarToCloud(window.getLocalCalendarState());
+          } else {
+            setAuthUI(user, "Synced");
+          }
+        } catch (err) {
+          console.error("Cloud load failed:", err);
+          setAuthUI(user, "Offline / Local");
+        }
+      });
+    }
   </script>
 </body>
 </html>
