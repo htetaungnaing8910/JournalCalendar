@@ -186,20 +186,20 @@
 
       <!-- Sign in with Google Bar -->
       <div id="cloud-auth-bar" class="mt-1.5 flex items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px]">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 min-w-0">
           <button
             id="google-login-btn"
             type="button"
-            class="px-2 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-950 font-bold cursor-pointer"
+            class="px-2 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-950 font-bold cursor-pointer shrink-0"
           >
             Sign in with Google
           </button>
-          <span id="auth-status" class="text-slate-300 font-medium whitespace-nowrap">Local only</span>
+          <span id="auth-status" class="text-slate-300 font-medium truncate">Local only</span>
           <button
             id="google-logout-btn"
             type="button"
             hidden
-            class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold cursor-pointer"
+            class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold cursor-pointer shrink-0"
           >
             Sign out
           </button>
@@ -1609,8 +1609,9 @@
     }
 
     const STORAGE_KEY = "creatorLifeOS_2026_2028_v1";
+    let isApplyingRemoteSync = false;
 
-    function persistState() {
+    function persistState(skipCloudPush = false) {
       try {
         localStorage.setItem(
           STORAGE_KEY,
@@ -1621,7 +1622,7 @@
             habits: state.habits
           })
         );
-        if (typeof window.syncCalendarToCloud === "function") {
+        if (!skipCloudPush && !isApplyingRemoteSync && typeof window.syncCalendarToCloud === "function") {
           window.syncCalendarToCloud({
             filters: state.filters,
             tasks: state.tasks,
@@ -3443,7 +3444,7 @@
         const id = delBtn.dataset.delJournal;
         if (editingJournalId === id) editingJournalId = null;
         if (zoomEditingJournalId === id) zoomEditingJournalId = null;
-        state.journals[dateKey] = (state.journals[dateKey] || []).filter(
+        state.journals[state.selectedDate] = (state.journals[state.selectedDate] || []).filter(
           (item) => item.id !== id
         );
         persistState();
@@ -3566,6 +3567,22 @@
       if (e.key === "ArrowRight") setTimelineIndex(state.timelineIndex + 1);
     });
 
+    window.applyRemoteCalendarSnapshot = (cloudData, showSyncToast = false) => {
+      if (!cloudData || typeof cloudData !== "object") return;
+      isApplyingRemoteSync = true;
+      try {
+        if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
+        if (cloudData.tasks) state.tasks = cloudData.tasks;
+        if (cloudData.journals) state.journals = sanitizeJournalsMap(cloudData.journals);
+        if (cloudData.habits) state.habits = cloudData.habits;
+        persistState(true);
+        renderAll();
+        if (showSyncToast) showToast("Synced across devices");
+      } finally {
+        isApplyingRemoteSync = false;
+      }
+    };
+
     populateMonthYearDropdown();
     updateLiveClock();
     setInterval(updateLiveClock, 15000);
@@ -3573,13 +3590,15 @@
     initWeatherForecast();
   </script>
 
-  <!-- Firebase Google Sign-In & Cloud Firestore Sync -->
+  <!-- Firebase Google Sign-In & Real-Time Cloud Firestore Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -3587,7 +3606,8 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc
+      setDoc,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -3604,34 +3624,60 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let hasReceivedInitialSnapshot = false;
+    let lastLocalWriteAt = 0;
 
     const loginBtn = document.getElementById("google-login-btn");
     const logoutBtn = document.getElementById("google-logout-btn");
     const statusEl = document.getElementById("auth-status");
 
+    getRedirectResult(auth).catch((err) => {
+      if (err) console.warn("Redirect sign-in check:", err);
+    });
+
     loginBtn.addEventListener("click", async () => {
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
+        if (
+          err?.code === "auth/popup-blocked" ||
+          err?.code === "auth/operation-not-supported-in-this-environment" ||
+          err?.code === "auth/cancelled-popup-request"
+        ) {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirErr) {
+            console.error("Google redirect sign-in error:", redirErr);
+          }
+        }
         console.error("Google sign-in error:", err);
         if (typeof showToast === "function") showToast("Sign-in failed — check authorized domain");
       }
     });
 
     logoutBtn.addEventListener("click", async () => {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
       await signOut(auth);
       if (typeof showToast === "function") showToast("Signed out (using local browser storage)");
     });
 
     async function pushStateToCloud(payload) {
       if (!currentUser) return;
+      lastLocalWriteAt = Date.now();
       try {
         const userDocRef = doc(db, "users", currentUser.uid, "calendar", "main");
         await setDoc(
           userDocRef,
           {
+            email: currentUser.email || "",
             filters: payload.filters || {},
             tasks: payload.tasks || {},
             journals: payload.journals || {},
@@ -3642,49 +3688,72 @@
         );
       } catch (err) {
         console.error("Firestore save error:", err);
+        if (typeof showToast === "function") showToast("Cloud sync error — check Firestore rules");
       }
-    }
-
-    async function pullStateFromCloud(uid) {
-      const userDocRef = doc(db, "users", uid, "calendar", "main");
-      const snap = await getDoc(userDocRef);
-      return snap.exists() ? snap.data() : null;
     }
 
     window.syncCalendarToCloud = (payload) => {
       pushStateToCloud(payload);
     };
 
-    onAuthStateChanged(auth, async (user) => {
+    function startRealtimeSync(user) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      hasReceivedInitialSnapshot = false;
+
+      const userDocRef = doc(db, "users", user.uid, "calendar", "main");
+
+      // Seed cloud document if missing
+      getDoc(userDocRef)
+        .then((snap) => {
+          if (!snap.exists() && typeof state !== "undefined") {
+            pushStateToCloud(state);
+          }
+        })
+        .catch((err) => console.error("Initial cloud check error:", err));
+
+      // Live listener across desktop, iPhone Safari, and all open views
+      unsubscribeSnapshot = onSnapshot(
+        userDocRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          const cloudData = snap.data();
+          const fromThisClient = snap.metadata.hasPendingWrites || (Date.now() - lastLocalWriteAt < 1200);
+
+          if (!hasReceivedInitialSnapshot) {
+            hasReceivedInitialSnapshot = true;
+            if (typeof window.applyRemoteCalendarSnapshot === "function") {
+              window.applyRemoteCalendarSnapshot(cloudData, false);
+            }
+            if (typeof showToast === "function") showToast("Synced with Google Cloud");
+            return;
+          }
+
+          if (!fromThisClient && typeof window.applyRemoteCalendarSnapshot === "function") {
+            window.applyRemoteCalendarSnapshot(cloudData, true);
+          }
+        },
+        (err) => {
+          console.error("Realtime Firestore listener error:", err);
+        }
+      );
+    }
+
+    onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (user) {
         loginBtn.hidden = true;
         logoutBtn.hidden = false;
-        statusEl.textContent = `Cloud: ${user.email}`;
-
-        const cloudData = await pullStateFromCloud(user.uid);
-        if (cloudData && typeof state !== "undefined") {
-          if (cloudData.filters) state.filters = { ...state.filters, ...cloudData.filters };
-          if (cloudData.tasks) state.tasks = cloudData.tasks;
-          if (cloudData.journals) state.journals = sanitizeJournalsMap(cloudData.journals);
-          if (cloudData.habits) state.habits = cloudData.habits;
-
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              filters: state.filters,
-              tasks: state.tasks,
-              journals: state.journals,
-              habits: state.habits
-            })
-          );
-
-          if (typeof renderAll === "function") renderAll();
-          if (typeof showToast === "function") showToast("Synced with Google Cloud");
-        } else if (typeof state !== "undefined") {
-          await pushStateToCloud(state);
-        }
+        statusEl.textContent = `Cloud Sync: ${user.email}`;
+        startRealtimeSync(user);
       } else {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        hasReceivedInitialSnapshot = false;
         loginBtn.hidden = false;
         logoutBtn.hidden = true;
         statusEl.textContent = "Local only";
